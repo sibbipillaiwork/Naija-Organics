@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Star, ShoppingBag, Zap, Plus, Minus, ShieldCheck, Check, Leaf } from 'lucide-react';
+import { Star, ShoppingBag, Zap, Plus, Minus, Check, Leaf } from 'lucide-react';
 
 /**
  * Shopify OS 2.0 Mapping: sections/main-product.liquid (Buy Box Block)
@@ -27,17 +27,6 @@ export default function PdpBuyBox({
 
   return (
     <div ref={buyBoxRef} className="space-y-5">
-      {/* Category & COSMOS Tag */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e4ebdb] text-[#4a6d52] text-[10.5px] font-semibold uppercase tracking-[0.12em]">
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>ECOCERT COSMOS Organic</span>
-        </span>
-        <span className="text-[11px] font-medium text-[#8d7c68]">
-          SKU: {selectedVariant.sku}
-        </span>
-      </div>
-
       {/* Title & 1-Line Benefit Subtitle */}
       <div>
         <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[42px] leading-[1.1] text-[#1f2421]">
@@ -67,9 +56,6 @@ export default function PdpBuyBox({
             {product.reviewCount} Verified Reviews
           </span>
         </a>
-        <span className="text-[11px] text-[#4a6d52] font-medium">
-          Synced Amazon + Store Reviews
-        </span>
       </div>
 
       {/* Price Display (Follows Strict Pricing Rule: No artificial discount on Single Bottle) */}
