@@ -1,32 +1,33 @@
-import React, { useState } from 'react';
-import { Star, ShoppingBag, Zap, Plus, Minus, Check, Leaf } from 'lucide-react';
+import React from 'react';
+import { Star, Plus, Minus, Check, Leaf, ShieldCheck, Truck } from 'lucide-react';
+import ActiveOffers from './ActiveOffers';
 
 /**
  * Shopify OS 2.0 Mapping: sections/main-product.liquid (Buy Box Block)
- * Tight, scannable conversion Buy Box:
- * - Title + 1-line benefit subtitle
+ * Redesigned luxury apothecary Buy Box:
+ * - Clean Title + 1-line benefit subtitle
  * - Clickable 4.8 ★ rating scroll-to-#reviews anchor
- * - Dynamic price + Pack/Size Pills (NO "Sale" badge on single base bottle!)
- * - Quantity selector + Full-width Forest Green Add to Cart + Buy It Now
- * - Single compact micro-trust line right beneath CTAs
+ * - Dynamic price + Pack/Size Pills
+ * - Redesigned tactile Quantity + Add to Cart + Buy It Now card (Desktop >=1024px)
+ * - Quantity selector + Active Offers accessible on all viewports;
+ *   on mobile (<1024px) Add to Cart & Buy It Now stay pinned in MobileStickyAtc.
  */
 export default function PdpBuyBox({
   product,
   selectedVariant,
   onSelectVariant,
+  qty,
+  onChangeQty,
   onAddToCart,
   onBuyNow,
-  buyBoxRef,
 }) {
-  const [qty, setQty] = useState(1);
-
   const isMultiPack = Boolean(selectedVariant.compareAtPrice);
   const savings = isMultiPack
     ? selectedVariant.compareAtPrice - selectedVariant.price
     : 0;
 
   return (
-    <div ref={buyBoxRef} className="space-y-5">
+    <div className="space-y-5">
       {/* Title & 1-Line Benefit Subtitle */}
       <div>
         <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[42px] leading-[1.1] text-[#1f2421]">
@@ -58,7 +59,7 @@ export default function PdpBuyBox({
         </a>
       </div>
 
-      {/* Price Display (Follows Strict Pricing Rule: No artificial discount on Single Bottle) */}
+      {/* Price Display */}
       <div className="space-y-1">
         <div className="flex flex-wrap items-baseline gap-2.5">
           <span className="text-2xl sm:text-3xl font-semibold text-[#1f2421]">
@@ -80,8 +81,8 @@ export default function PdpBuyBox({
         </p>
       </div>
 
-      {/* Variant Selector: Pack / Size Pills */}
-      <div className="space-y-2.5">
+      {/* Variant Selector: Mobile-First 3-Column Compact Pack Tiles */}
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8d7c68]">
             Choose Pack Size
@@ -91,7 +92,7 @@ export default function PdpBuyBox({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="Pack size">
+        <div className="grid grid-cols-3 gap-2 sm:gap-2.5 pt-0.5" role="radiogroup" aria-label="Pack size">
           {product.variants.map((variant) => {
             const active = variant.id === selectedVariant.id;
             return (
@@ -101,24 +102,27 @@ export default function PdpBuyBox({
                 role="radio"
                 aria-checked={active}
                 onClick={() => onSelectVariant(variant)}
-                className={`relative text-left p-3 rounded-2xl border transition-all cursor-pointer ${
+                className={`text-left px-2.5 py-2.5 sm:p-3 rounded-xl border transition-all cursor-pointer flex flex-col justify-between min-h-[76px] ${
                   active
-                    ? 'bg-[#e4ebdb]/80 border-[#4a6d52] ring-1 ring-[#4a6d52]'
+                    ? 'bg-[#e4ebdb]/85 border-[#4a6d52] ring-1 ring-[#4a6d52]'
                     : 'bg-white border-[#eae2da] hover:border-[#8d7c68]'
                 }`}
               >
-                {variant.badge && (
-                  <span className="inline-block mb-1 px-2 py-0.5 rounded-full bg-[#4a6d52] text-[#fbf9eb] text-[9.5px] font-semibold uppercase tracking-wide">
-                    {variant.badge}
+                <div>
+                  <p className="text-[11.5px] sm:text-xs font-semibold text-[#1f2421] leading-tight">
+                    {variant.packTitle}
+                  </p>
+                  <p className="text-[10px] sm:text-[11px] text-[#8d7c68] mt-0.5 leading-tight">
+                    {variant.packSub}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-baseline gap-1 mt-2">
+                  <span className="text-[13px] sm:text-sm font-semibold text-[#4a6d52]">
+                    ₹{variant.price}
                   </span>
-                )}
-                <p className="text-xs font-semibold text-[#1f2421] leading-snug">
-                  {variant.label}
-                </p>
-                <div className="flex items-baseline gap-1.5 mt-0.5">
-                  <span className="text-sm font-semibold text-[#4a6d52]">₹{variant.price}</span>
                   {variant.compareAtPrice && (
-                    <span className="text-[11px] text-[#8d7c68] line-through">
+                    <span className="text-[10px] sm:text-[11px] text-[#8d7c68] line-through">
                       ₹{variant.compareAtPrice}
                     </span>
                   )}
@@ -129,60 +133,81 @@ export default function PdpBuyBox({
         </div>
       </div>
 
-      {/* Quantity + Primary CTAs */}
-      <div className="space-y-3 pt-1">
-        <div className="flex items-stretch gap-2.5">
-          {/* Quantity Stepper */}
-          <div className="inline-flex items-center rounded-full border border-[#eae2da] bg-white px-1 shrink-0">
+      {/* Redesigned Purchase Action Card */}
+      <div className="rounded-2xl bg-white border border-[#eae2da] p-3.5 sm:p-4 space-y-3 shadow-[0_6px_22px_rgba(31,36,33,0.03)]">
+        {/* Sleek Capsule Quantity Selector Row */}
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8d7c68]">
+            Quantity
+          </span>
+
+          <div className="inline-flex items-center rounded-full bg-[#fbf9eb] border border-[#eae2da] p-1 gap-1">
             <button
               type="button"
-              onClick={() => setQty((q) => Math.max(1, q - 1))}
+              disabled={qty <= 1}
+              onClick={() => onChangeQty(Math.max(1, qty - 1))}
               aria-label="Decrease quantity"
-              className="w-10 h-12 flex items-center justify-center text-[#1f2421] hover:text-[#4a6d52] cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white border border-[#eae2da]/70 hover:border-[#4a6d52] hover:bg-[#e4ebdb]/60 flex items-center justify-center text-[#1f2421] hover:text-[#4a6d52] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
             >
-              <Minus className="w-4 h-4" />
+              <Minus className="w-3.5 h-3.5" />
             </button>
-            <span className="w-8 text-center text-sm font-semibold text-[#1f2421]" aria-live="polite">
+            <span
+              className="w-8 text-center text-sm font-semibold text-[#1f2421]"
+              aria-live="polite"
+            >
               {qty}
             </span>
             <button
               type="button"
-              onClick={() => setQty((q) => q + 1)}
+              onClick={() => onChangeQty(qty + 1)}
               aria-label="Increase quantity"
-              className="w-10 h-12 flex items-center justify-center text-[#1f2421] hover:text-[#4a6d52] cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white border border-[#eae2da]/70 hover:border-[#4a6d52] hover:bg-[#e4ebdb]/60 flex items-center justify-center text-[#1f2421] hover:text-[#4a6d52] transition-colors cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
             </button>
           </div>
+        </div>
 
-          {/* Primary Add to Cart CTA */}
+        {/* Desktop Inline Action Buttons (Mobile uses sticky bottom bar so zero duplicate buttons) */}
+        <div className="hidden lg:grid grid-cols-2 gap-2.5 pt-0.5">
           <button
             type="button"
             onClick={() => onAddToCart(selectedVariant, qty)}
-            className="flex-1 min-h-[48px] px-6 py-3 rounded-full bg-[#4a6d52] hover:bg-[#3b5842] text-[#fbf9eb] text-sm font-semibold tracking-wide flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a6d52]"
+            className="btn-shimmer min-h-[48px] px-4 py-3 rounded-xl bg-[#4a6d52] hover:bg-[#3b5842] text-[#fbf9eb] text-sm font-semibold tracking-wide flex items-center justify-center transition-colors cursor-pointer shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a6d52]"
           >
-            <ShoppingBag className="w-4 h-4" />
-            <span>Add to Cart — ₹{selectedVariant.price * qty}</span>
+            <span>Add to Cart</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onBuyNow(selectedVariant, qty)}
+            className="min-h-[48px] px-4 py-3 rounded-xl border-[1.5px] border-[#4a6d52] bg-[#fbf9eb] hover:bg-[#e4ebdb]/75 text-[#4a6d52] text-sm font-semibold tracking-wide flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a6d52]"
+          >
+            <span>Buy It Now</span>
           </button>
         </div>
 
-        {/* Buy It Now Secondary Action */}
-        <button
-          type="button"
-          onClick={() => onBuyNow(selectedVariant, qty)}
-          className="w-full min-h-[46px] px-6 py-3 rounded-full bg-[#1f2421] hover:bg-[#353b37] text-[#fbf9eb] text-sm font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
-        >
-          <Zap className="w-4 h-4 text-[#dbb489]" />
-          <span>Buy It Now</span>
-        </button>
-
-        {/* Compact Micro-Trust Line */}
-        <p className="text-center text-[11px] sm:text-xs font-medium text-[#4a6d52] pt-0.5">
-          ECOCERT COSMOS Certified • 100% Vegan • Free Shipping Above ₹499
-        </p>
+        {/* Clean Icon Micro-Trust Bar */}
+        <div className="pt-2.5 border-t border-[#eae2da] grid grid-cols-3 gap-2 text-[10.5px] font-medium text-[#4a6d52]">
+          <span className="inline-flex items-center justify-center gap-1 text-center">
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+            <span>COSMOS Certified</span>
+          </span>
+          <span className="inline-flex items-center justify-center gap-1 text-center">
+            <Leaf className="w-3.5 h-3.5 shrink-0" />
+            <span>100% Vegan</span>
+          </span>
+          <span className="inline-flex items-center justify-center gap-1 text-center">
+            <Truck className="w-3.5 h-3.5 shrink-0" />
+            <span>Free Ship ₹499+</span>
+          </span>
+        </div>
       </div>
 
-      {/* Compact Desktop Highlights Summary */}
+      {/* Lean Active Offers Around Add to Cart */}
+      <ActiveOffers />
+
+      {/* Compact Highlights Summary */}
       <div className="rounded-2xl bg-[#e4ebdb]/55 border border-[#eae2da] p-4 space-y-2">
         <p className="text-[11px] uppercase tracking-[0.14em] text-[#4a6d52] font-semibold flex items-center gap-1.5">
           <Leaf className="w-3.5 h-3.5" />

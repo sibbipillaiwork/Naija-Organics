@@ -522,3 +522,33 @@ export const POLICY_PAGES = {
     ],
   },
 };
+
+export const ACTIVE_OFFERS = [
+  {
+    id: 'offer-welcome-10',
+    title: 'Extra 10% OFF',
+    description: '10% instant savings on orders ₹599+.',
+    code: 'NAIJA10',
+    minOrder: 599,
+    type: 'percent',
+    value: 10,
+  },
+  {
+    id: 'offer-ritual-150',
+    title: 'Extra ₹150 OFF',
+    description: 'Flat ₹150 off on orders ₹1,299+.',
+    code: 'RITUAL150',
+    minOrder: 1299,
+    type: 'fixed',
+    value: 150,
+  },
+  {
+    id: 'offer-free-soap',
+    title: '₹249 Off Soap',
+    description: '₹249 off a 100g Handmade Soap on ₹999+.',
+    code: 'PUREGIFT',
+    minOrder: 999,
+    type: 'fixed',
+    value: 249,
+  },
+];

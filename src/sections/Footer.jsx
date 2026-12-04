@@ -18,7 +18,7 @@ const POLICY_LINKS = [
  * Forest Green (#4a6d52) footer with approved White Naija ORGANICS wordmark,
  * all 7 required policy links, customer care details, and clean payment trust badges.
  */
-export default function Footer({ onSelectCategory, onOpenPolicy }) {
+export default function Footer({ onSelectCategory, onOpenPolicy, hasMobileStickyBar = false }) {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -32,7 +32,9 @@ export default function Footer({ onSelectCategory, onOpenPolicy }) {
   return (
     <footer
       id="footer"
-      className="bg-[#4a6d52] text-[#fbf9eb] border-t border-[#3b5842]"
+      className={`bg-[#4a6d52] text-[#fbf9eb] border-t border-[#3b5842] ${
+        hasMobileStickyBar ? 'pb-28 lg:pb-0' : ''
+      }`}
       aria-label="Site footer"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">

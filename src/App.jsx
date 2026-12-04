@@ -136,6 +136,7 @@ export default function App() {
   };
 
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const cartSubtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#fbf9eb] text-[#1f2421]">
@@ -196,12 +197,11 @@ export default function App() {
       <main className="flex-1">
         {activeView === 'pdp' ? (
           <ProductDetailPage
-            onNavigateHome={(cat) => navigateToHome(cat, cat === 'all' ? '#top' : '#bestsellers')}
             onAddPdpVariant={handleAddPdpVariant}
             onBuyNowVariant={handleAddPdpVariant}
             onAddRelatedToCart={handleAddToCart}
             onOpenRelatedProduct={handleOpenProduct}
-            onOpenPolicy={(id) => setActivePolicyId(id)}
+            cartSubtotal={cartSubtotal}
           />
         ) : (
           <>
@@ -238,6 +238,7 @@ export default function App() {
       <Footer
         onSelectCategory={(cat) => navigateToHome(cat, '#bestsellers')}
         onOpenPolicy={(id) => setActivePolicyId(id)}
+        hasMobileStickyBar={activeView === 'pdp'}
       />
 
       {/* Slide-Out AJAX Cart Drawer */}

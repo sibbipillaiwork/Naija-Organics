@@ -1,25 +1,29 @@
 import React, { useState } from 'react';
-import { ChevronDown, ArrowRight } from 'lucide-react';
+import { ChevronDown, Check } from 'lucide-react';
 
 /**
  * Shopify OS 2.0 Mapping: sections/product-accordions.liquid (#details)
- * Expandable tabs for How to Use, Full Ingredients (INCI), ECOCERT COSMOS & Safety, and Shipping & Returns.
+ * Ordered expandable tabs:
+ * 1. Description
+ * 2. Key Benefits
+ * 3. Why Choose Naija
+ * 4. How to Use
  */
-export default function PdpAccordions({ product, onOpenPolicy }) {
-  const [openId, setOpenId] = useState('how-to-use');
+export default function PdpAccordions({ product }) {
+  const [openId, setOpenId] = useState('description');
 
   return (
     <section id="details" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="details-heading">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         <div className="lg:col-span-4 space-y-3">
           <p className="text-[11px] uppercase tracking-[0.2em] text-[#8d7c68] font-semibold">
-            Full Transparency
+            Product Guide
           </p>
           <h2 id="details-heading" className="font-editorial text-3xl sm:text-4xl text-[#1f2421]">
-            Ritual Details & INCI Breakdown
+            Ritual Details
           </h2>
           <p className="text-xs sm:text-sm text-[#525854] leading-relaxed">
-            Every ingredient, organic certification ratio, and shipping promise disclosed plainly—no hidden parfum blends or fine-print exclusions.
+            Everything you need to know about our Oudh & Green Tea Organic Body Wash—benefits, ethos, and daily ritual steps.
           </p>
         </div>
 
@@ -55,28 +59,39 @@ export default function PdpAccordions({ product, onOpenPolicy }) {
 
                 {isOpen && (
                   <div className="pt-3.5 pb-1 pr-2 space-y-3">
-                    <p className="text-xs sm:text-sm text-[#525854] leading-[1.75]">
-                      {item.body}
-                    </p>
-                    {item.id === 'shipping-returns' && (
-                      <div className="flex flex-wrap gap-4 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => onOpenPolicy('shipping-policy')}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#4a6d52] hover:underline cursor-pointer"
-                        >
-                          <span>Read Shipping Policy</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onOpenPolicy('refund-policy')}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#4a6d52] hover:underline cursor-pointer"
-                        >
-                          <span>Read Refund & Return Policy</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                    {item.body && (
+                      <p className="text-xs sm:text-sm text-[#525854] leading-[1.75]">
+                        {item.body}
+                      </p>
+                    )}
+
+                    {item.bullets && (
+                      <ul className="space-y-2.5">
+                        {item.bullets.map((bullet) => (
+                          <li key={bullet.heading} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#525854] leading-relaxed">
+                            <span className="w-5 h-5 rounded-full bg-[#e4ebdb] text-[#4a6d52] flex items-center justify-center shrink-0 mt-0.5">
+                              <Check className="w-3 h-3" strokeWidth={2.4} />
+                            </span>
+                            <span>
+                              <strong className="text-[#1f2421] font-semibold">{bullet.heading}:</strong>{' '}
+                              {bullet.text}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {item.steps && (
+                      <ol className="space-y-2.5">
+                        {item.steps.map((step, idx) => (
+                          <li key={step} className="flex items-start gap-3 text-xs sm:text-sm text-[#525854] leading-relaxed">
+                            <span className="w-5 h-5 rounded-full bg-[#4a6d52] text-[#fbf9eb] text-[10.5px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                              {idx + 1}
+                            </span>
+                            <span>{step}</span>
+                          </li>
+                        ))}
+                      </ol>
                     )}
                   </div>
                 )}

@@ -1,36 +1,75 @@
 import React from 'react';
-import { ShoppingBag } from 'lucide-react';
 
 /**
  * Shopify OS 2.0 Mapping: snippets/sticky-add-to-cart.liquid
- * Appears smoothly on mobile (<1024px) once the main Buy Box scrolls out of view.
+ * Sticky mobile (<1024px) bar combining:
+ * - Top: Auto-applied Free Shipping Above ₹499 pill (#dbb489 brand accent)
+ * - Bottom: Live price + smaller outlined "Add to Cart" + prominent filled "Buy It Now"
  */
-export default function MobileStickyAtc({ visible, product, selectedVariant, onAddToCart }) {
+export default function MobileStickyAtc({
+  selectedVariant,
+  qty,
+  onAddToCart,
+  onBuyNow,
+}) {
+  const lineTotal = selectedVariant.price * qty;
+
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-[#fbf9eb]/95 backdrop-blur-md border-t border-[#eae2da] shadow-[0_-8px_24px_rgba(31,36,33,0.08)] px-4 py-3 transition-all duration-300 ${
-        visible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
-      }`}
-      aria-hidden={!visible}
+      className="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-[#fbf9eb]/95 backdrop-blur-md border-t border-[#eae2da] shadow-[0_-8px_24px_rgba(31,36,33,0.10)] px-3.5 pt-2 pb-2.5"
+      role="region"
+      aria-label="Quick purchase actions"
     >
-      <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-editorial text-base text-[#1f2421] truncate leading-tight">
-            {product.title}
-          </p>
-          <p className="text-xs text-[#4a6d52] font-semibold mt-0.5">
-            {selectedVariant.shortLabel} • ₹{selectedVariant.price}
-          </p>
+      <div className="max-w-xl mx-auto space-y-2">
+        {/* Sticky Free Shipping Strip (Brand Color: Faint Orange #dbb489) */}
+        <div
+          className="w-full rounded-lg bg-[#dbb489] text-[#1f2421] px-3 py-1.5 flex items-center justify-start gap-1.5"
+          role="note"
+          aria-label="Free Shipping Above ₹499"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="w-4 h-4 shrink-0 text-[#1f2421]"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 2l2.1 1.4 2.5-.3 1.2 2.2 2.3 1-.2 2.5 1.5 2-.9 2.3.8 2.4-1.8 1.6-.3 2.5-2.4.5-1.6 1.9-2.4-.7-2.2 1.2-1.9-1.6-2.5.1-1-2.3-2.2-1.1.3-2.5L2 12l1.4-2.1-.3-2.5 2.2-1.2 1-2.3 2.5.2 2-1.5 2.3.9L12 2z" />
+            <circle cx="9.6" cy="9.6" r="1.15" fill="#dbb489" />
+            <circle cx="14.4" cy="14.4" r="1.15" fill="#dbb489" />
+            <path d="M14.7 9.3l-5.4 5.4" stroke="#dbb489" strokeWidth="1.7" strokeLinecap="round" />
+          </svg>
+          <span className="text-[11.5px] font-semibold tracking-[-0.01em] whitespace-nowrap">
+            Free Shipping Above ₹499
+          </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onAddToCart(selectedVariant, 1)}
-          className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full bg-[#4a6d52] hover:bg-[#3b5842] text-[#fbf9eb] text-xs font-semibold tracking-wide shrink-0 cursor-pointer shadow-sm"
-        >
-          <ShoppingBag className="w-3.5 h-3.5" />
-          <span>Add to Cart</span>
-        </button>
+        {/* Price + Action Buttons Row */}
+        <div className="flex items-center gap-2.5">
+          {/* Price Only */}
+          <div className="shrink-0 pr-0.5">
+            <span className="text-lg font-semibold text-[#1f2421] leading-none">
+              ₹{lineTotal}
+            </span>
+          </div>
+
+          {/* Smaller Outlined Add to Cart */}
+          <button
+            type="button"
+            onClick={() => onAddToCart(selectedVariant, qty)}
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl border-[1.5px] border-[#4a6d52] bg-white active:bg-[#e4ebdb] text-[#4a6d52] text-xs font-semibold tracking-wide flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+          >
+            <span>Add to Cart</span>
+          </button>
+
+          {/* Prominent Filled Buy It Now */}
+          <button
+            type="button"
+            onClick={() => onBuyNow(selectedVariant, qty)}
+            className="btn-shimmer flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#4a6d52] active:bg-[#3b5842] text-[#fbf9eb] text-[13px] font-semibold tracking-wide flex items-center justify-center cursor-pointer shadow-sm transition-colors"
+          >
+            <span>Buy It Now</span>
+          </button>
+        </div>
       </div>
     </div>
   );

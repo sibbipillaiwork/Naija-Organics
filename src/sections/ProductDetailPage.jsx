@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { OUDH_PDP_PRODUCT } from '../data/pdpData';
 import PdpGallery from './PdpGallery';
 import PdpBuyBox from './PdpBuyBox';
-import PdpBotanicalComparison from './PdpBotanicalComparison';
+import PdpCommittedToNature from './PdpCommittedToNature';
 import PdpAccordions from './PdpAccordions';
 import PdpReviews from './PdpReviews';
 import PdpRelatedRoutine from './PdpRelatedRoutine';
@@ -14,18 +14,16 @@ import MobileStickyAtc from './MobileStickyAtc';
  * "Oudh & Green Tea Organic Body Wash".
  */
 export default function ProductDetailPage({
-  onNavigateHome,
   onAddPdpVariant,
   onBuyNowVariant,
   onAddRelatedToCart,
   onOpenRelatedProduct,
-  onOpenPolicy,
+  cartSubtotal = 0,
 }) {
   const product = OUDH_PDP_PRODUCT;
   const [selectedVariant, setSelectedVariant] = useState(product.variants[0]);
+  const [qty, setQty] = useState(1);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-  const [showStickyAtc, setShowStickyAtc] = useState(false);
-  const buyBoxRef = useRef(null);
 
   // Sync gallery slide when switching packs
   const handleSelectVariant = (variant) => {
@@ -35,30 +33,12 @@ export default function ProductDetailPage({
     }
   };
 
-  // Show mobile sticky ATC bar only after main Buy Box scrolls out of view
-  useEffect(() => {
-    const target = buyBoxRef.current;
-    if (!target || typeof IntersectionObserver === 'undefined') return undefined;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        // Show sticky bar when Buy Box is scrolled past above the viewport
-        const scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
-        setShowStickyAtc(scrolledPast);
-      },
-      { threshold: 0.05 }
-    );
-
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div className="bg-[#fbf9eb] pb-16 lg:pb-0">
+    <div className="bg-[#fbf9eb]">
       {/* Main Above-the-Fold PDP Split (Mobile stacked: Gallery -> Buy Box; Desktop >=1024px: ~55% / 45%) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-12 sm:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-start">
-          {/* Left (~55% -> 7/12 on lg, or custom 55/45 split) */}
+          {/* Left (~55% -> 7/12 on lg) */}
           <div className="lg:col-span-7">
             <PdpGallery
               product={product}
@@ -73,9 +53,11 @@ export default function ProductDetailPage({
               product={product}
               selectedVariant={selectedVariant}
               onSelectVariant={handleSelectVariant}
+              qty={qty}
+              onChangeQty={setQty}
               onAddToCart={onAddPdpVariant}
               onBuyNow={onBuyNowVariant}
-              buyBoxRef={buyBoxRef}
+              cartSubtotal={cartSubtotal}
             />
           </div>
         </div>
@@ -83,9 +65,9 @@ export default function ProductDetailPage({
 
       {/* Below-the-Fold Conversion Architecture */}
       <div className="space-y-14 sm:space-y-18">
-        <PdpBotanicalComparison product={product} />
+        <PdpCommittedToNature />
 
-        <PdpAccordions product={product} onOpenPolicy={onOpenPolicy} />
+        <PdpAccordions product={product} />
 
         <PdpReviews product={product} />
 
@@ -95,12 +77,12 @@ export default function ProductDetailPage({
         />
       </div>
 
-      {/* Mobile Sticky Add-to-Cart Bar */}
+      {/* Always-Sticky Dual-Button Mobile Bottom Bar */}
       <MobileStickyAtc
-        visible={showStickyAtc}
-        product={product}
         selectedVariant={selectedVariant}
+        qty={qty}
         onAddToCart={onAddPdpVariant}
+        onBuyNow={onBuyNowVariant}
       />
     </div>
   );

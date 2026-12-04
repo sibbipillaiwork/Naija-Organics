@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { X, Plus, Minus, Trash2, Truck, ShoppingBag, CheckCircle2, Lock } from 'lucide-react';
-import { BRAND_INFO, UPSELL_PRODUCT } from '../data/storeData';
+import { X, Plus, Minus, Trash2, Truck, ShoppingBag, CheckCircle2, Lock, Tag } from 'lucide-react';
+import { ACTIVE_OFFERS, BRAND_INFO, UPSELL_PRODUCT } from '../data/storeData';
 
 /**
  * Shopify OS 2.0 Mapping: sections/cart-drawer.liquid
@@ -20,10 +20,24 @@ export default function CartDrawer({
   onClearCart,
 }) {
   const [checkoutDone, setCheckoutDone] = useState(false);
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedCode, setAppliedCode] = useState(null);
+  const [promoError, setPromoError] = useState('');
 
   if (!isOpen) return null;
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const matchedOffer = appliedCode
+    ? ACTIVE_OFFERS.find((o) => o.code === appliedCode)
+    : null;
+  const discountAmount =
+    matchedOffer && subtotal >= matchedOffer.minOrder
+      ? matchedOffer.type === 'percent'
+        ? Math.round((subtotal * matchedOffer.value) / 100)
+        : Math.min(subtotal, matchedOffer.value)
+      : 0;
+  const finalTotal = Math.max(0, subtotal - discountAmount);
+
   const threshold = BRAND_INFO.freeShippingThreshold;
   const remaining = Math.max(0, threshold - subtotal);
   const progress = Math.min(100, Math.round((subtotal / threshold) * 100));
@@ -31,10 +45,29 @@ export default function CartDrawer({
 
   const upsellInCart = items.some((i) => i.sku === UPSELL_PRODUCT.sku);
 
+  const handleApplyPromo = (e) => {
+    e.preventDefault();
+    const cleaned = promoInput.trim().toUpperCase();
+    if (!cleaned) return;
+    const found = ACTIVE_OFFERS.find((o) => o.code === cleaned);
+    if (!found) {
+      setPromoError('Invalid discount code. Try NAIJA10, PUREGIFT, or RITUAL150.');
+      return;
+    }
+    if (subtotal < found.minOrder) {
+      setPromoError(`Add ₹${found.minOrder - subtotal} more to use ${found.code}.`);
+      return;
+    }
+    setAppliedCode(found.code);
+    setPromoError('');
+    setPromoInput('');
+  };
+
   const handleCheckout = () => {
     setCheckoutDone(true);
     setTimeout(() => {
       onClearCart();
+      setAppliedCode(null);
       setCheckoutDone(false);
       onClose();
     }, 2400);
@@ -231,17 +264,65 @@ export default function CartDrawer({
         {/* Footer Totals & Checkout CTA */}
         {items.length > 0 && !checkoutDone && (
           <div className="p-5 bg-white border-t border-[#eae2da] space-y-3.5">
+            {/* Discount Code Input */}
+            {appliedCode && discountAmount > 0 ? (
+              <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#e4ebdb] text-xs text-[#1f2421]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#4a6d52]">
+                  <Tag className="w-3.5 h-3.5" />
+                  Code <strong>{appliedCode}</strong> applied (-₹{discountAmount})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAppliedCode(null)}
+                  className="text-[11px] font-medium text-[#8d7c68] hover:text-[#1f2421] cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleApplyPromo} className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={promoInput}
+                    onChange={(e) => {
+                      setPromoInput(e.target.value);
+                      if (promoError) setPromoError('');
+                    }}
+                    placeholder="Enter discount code (e.g. NAIJA10)"
+                    aria-label="Discount code"
+                    className="flex-1 px-3.5 py-2 rounded-full bg-[#fbf9eb] border border-[#eae2da] text-xs text-[#1f2421] placeholder:text-[#8d7c68] focus:outline-none focus:border-[#4a6d52]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-full bg-[#eae2da] hover:bg-[#8d7c68] text-[#1f2421] hover:text-white text-xs font-medium transition-colors cursor-pointer shrink-0"
+                  >
+                    Apply
+                  </button>
+                </div>
+                {promoError && (
+                  <p className="text-[11px] text-[#8d7c68] px-1">{promoError}</p>
+                )}
+              </form>
+            )}
+
             <div className="space-y-1.5 text-xs">
               <div className="flex items-center justify-between text-[#525854]">
                 <span>Shipping</span>
                 <span>{hasFreeShipping ? 'FREE' : '₹49'}</span>
               </div>
+              {discountAmount > 0 && (
+                <div className="flex items-center justify-between text-[#4a6d52] font-medium">
+                  <span>Discount ({appliedCode})</span>
+                  <span>-₹{discountAmount}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between text-base font-semibold text-[#1f2421] pt-1 border-t border-[#eae2da]">
                 <span>Subtotal</span>
-                <span>₹{subtotal}</span>
+                <span>₹{finalTotal}</span>
               </div>
               <p className="text-[10.5px] text-[#525854]">
-                Inclusive of all taxes. Discount codes can be applied at checkout.
+                Inclusive of all taxes.
               </p>
             </div>
 
@@ -251,7 +332,7 @@ export default function CartDrawer({
               className="w-full py-3.5 rounded-full bg-[#4a6d52] hover:bg-[#3b5842] text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
             >
               <Lock className="w-4 h-4" />
-              <span>Proceed to Checkout — ₹{subtotal}</span>
+              <span>Proceed to Checkout — ₹{finalTotal}</span>
             </button>
           </div>
         )}

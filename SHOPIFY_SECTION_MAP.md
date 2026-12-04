@@ -13,6 +13,7 @@ This prototype is structured so every React component maps 1:1 to a modular Shop
 | `src/sections/BestsellersGrid.jsx` | `sections/featured-collection.liquid` | Collection filter/sort toolbar + 8 signature SKUs with variant pills & clean single pricing |
 | `src/sections/EcocertEditorial.jsx` | `sections/image-with-text-ecocert.liquid` | Split editorial section explaining ECOCERT COSMOS Organic standards |
 | `src/sections/RitualCombos.jsx` | `sections/ritual-combos.liquid` | Multi-product bundle cards displaying `"Save X% Combo"` badges & bundle savings |
+| `src/sections/ActiveOffers.jsx` | `snippets/product-active-offers.liquid` | Lean horizontal Buy Box offer cards with discount title, description & copy-to-clipboard code |
 | `src/sections/ReviewsCarousel.jsx` | `sections/testimonials.liquid` | Verified Amazon Buyer & Verified Buyer review cards with concern tags |
 | `src/sections/CartDrawer.jsx` | `sections/cart-drawer.liquid` | Slide-out AJAX cart drawer with live ₹499 free shipping progress bar & soap upsell |
 | `src/sections/Footer.jsx` | `sections/footer.liquid` | Forest Green footer with newsletter, all 7 policies, customer care, and payment badges |
@@ -25,7 +26,8 @@ This prototype is structured so every React component maps 1:1 to a modular Shop
 | `src/sections/PdpBuyBox.jsx` | `sections/main-product.liquid` | Title, benefit line, `#reviews` anchor, pack selector (`Single` / `Duo` / `Value Pack`), Add to Cart & Buy It Now |
 | `src/sections/MobileStickyAtc.jsx` | `snippets/sticky-add-to-cart.liquid` | Smooth mobile bottom bar triggered once Buy Box scrolls out of viewport |
 | `src/sections/PdpBotanicalComparison.jsx` | `sections/product-botanicals.liquid` & `sections/product-comparison.liquid` | Active botanical cards + ECOCERT COSMOS vs. Regular "Natural" Brands table |
-| `src/sections/PdpAccordions.jsx` | `sections/product-accordions.liquid` | Metafield-driven tabs for How to Use, Full INCI, ECOCERT & Safety, and Shipping/Returns |
-| `src/sections/PdpReviews.jsx` | `sections/product-reviews.liquid` | Rating breakdown bars, filters (`All`, `5 ★`, `With Photos`, `Amazon Verified`), and verified reviews |
+| `src/sections/PdpCommittedToNature.jsx` | `sections/product-commitments.liquid` | "Committed to You & Nature" 6 circular brand-guideline SVG attribute seals (stacked on mobile) |
+| `src/sections/PdpAccordions.jsx` | `sections/product-accordions.liquid` | Ordered metafield tabs: Description, Key Benefits, Why Choose Naija, and How to Use |
+| `src/sections/PdpReviews.jsx` | `sections/apps.liquid` (Judge.me `#judgeme_product_reviews`) | Judge.me-compatible widget layout & `.jdgm-*` CSS variables: 3-col histogram header, Write a review form, photo gallery, sort dropdown, helpful votes & pagination |
 | `src/sections/PdpRelatedRoutine.jsx` | `sections/related-products.liquid` | Complete Your Daily Routine complementary SKUs without blanket sale badges |
 | `src/data/pdpData.js` | `product.metafields.naija.*` | Product metafields, variants, INCI list, comparison matrix, and Amazon/Store reviews |

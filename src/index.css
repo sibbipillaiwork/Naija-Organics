@@ -36,6 +36,37 @@
   }
 }
 
+/* Refined CTA shimmer sweep */
+@keyframes cta-shimmer {
+  0% {
+    transform: translateX(-140%);
+  }
+  55%,
+  100% {
+    transform: translateX(140%);
+  }
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(251, 249, 235, 0.28) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%);
+  animation: cta-shimmer 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -48,14 +79,58 @@
   }
 }
 
-/* Custom subtle scrollbars for drawers */
+/* Custom slim scrollbars for drawers & horizontal carousels */
+.drawer-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(141, 124, 104, 0.5) transparent;
+}
 .drawer-scroll::-webkit-scrollbar {
-  width: 5px;
+  width: 4px;
+  height: 3px;
 }
 .drawer-scroll::-webkit-scrollbar-track {
-  background: #eae2da;
+  background: rgba(234, 226, 218, 0.55);
+  border-radius: 9999px;
 }
 .drawer-scroll::-webkit-scrollbar-thumb {
-  background: #8d7c68;
+  background: rgba(141, 124, 104, 0.55);
   border-radius: 9999px;
+}
+.drawer-scroll::-webkit-scrollbar-thumb:hover {
+  background: #8d7c68;
+}
+
+/* Judge.me Shopify App Block Theme Compatibility Tokens */
+:root {
+  --jdgm-primary-color: #4a6d52;
+  --jdgm-secondary-color: #e4ebdb;
+  --jdgm-star-color: #dbb489;
+  --jdgm-write-review-bg-color: #4a6d52;
+  --jdgm-write-review-text-color: #fbf9eb;
+  --jdgm-paginate-color: #4a6d52;
+  --jdgm-border-radius: 16px;
+}
+
+.jdgm-rev-widg {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+}
+
+.jdgm-rev-widg__title {
+  font-family: var(--font-serif);
+}
+
+.jdgm-histogram__bar-content {
+  background-color: var(--jdgm-primary-color);
+}
+
+.jdgm-write-rev-link {
+  background-color: var(--jdgm-write-review-bg-color);
+  color: var(--jdgm-write-review-text-color);
+  border-radius: 12px;
+}
+
+.jdgm-rev__buyer-badge {
+  background-color: var(--jdgm-primary-color);
+  color: #fbf9eb;
 }
