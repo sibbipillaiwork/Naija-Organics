@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  /* Primary Brand Colors */
+  --color-forest: #4a6d52;
+  --color-forest-dark: #3b5842;
+  --color-brown: #8d7c68;
+  --color-brown-dark: #736452;
+
+  /* Secondary & Surface Colors */
+  --color-chalk: #fbf9eb;
+  --color-beige: #eae2da;
+  --color-mint: #e4ebdb;
+  --color-faint-orange: #dbb489;
+
+  /* Neutrals */
+  --color-ink: #1f2421;
+  --color-ink-muted: #525854;
+  --color-white: #ffffff;
+
+  /* Typography */
+  --font-serif: 'Melion', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-chalk);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom subtle scrollbars for drawers */
+.drawer-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.drawer-scroll::-webkit-scrollbar-track {
+  background: #eae2da;
+}
+.drawer-scroll::-webkit-scrollbar-thumb {
+  background: #8d7c68;
+  border-radius: 9999px;
+}
