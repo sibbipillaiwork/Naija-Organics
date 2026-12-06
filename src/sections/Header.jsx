@@ -1,344 +1,469 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Menu, Search, User, ShoppingBag, X, ChevronDown, ArrowRight } from 'lucide-react';
-import { NAV_ITEMS, PRODUCTS } from '../data/storeData';
-import { NaijaLogo } from '../components/BrandAssets';
+import {
+  Search,
+  User,
+  ShoppingBag,
+  X,
+  ChevronDown,
+  ArrowRight,
+  Leaf,
+  PackageCheck,
+} from 'lucide-react';
+import {
+  PRODUCTS,
+  CONCERNS,
+  INGREDIENTS_SHOWCASE,
+  COMBO_KITS,
+} from '../data/storeData';
+import { EcocertSeal } from '../components/BrandAssets';
+
+const DESKTOP_PILL_NAV = [
+  { id: 'shop-all', label: 'Shop All', anchor: '#bestsellers' },
+  { id: 'hair-care', label: 'Hair Care', anchor: '#bestsellers', hasMega: true },
+  { id: 'skin-body', label: 'Skin & Body', anchor: '#new-launches', hasMega: true },
+  { id: 'soaps', label: 'Handmade Soaps', anchor: '#new-launches' },
+  { id: 'combos', label: 'Kits & Combos', anchor: '#kits-combos' },
+  { id: 'standards', label: 'Our Standards', anchor: '#ecocert-certified' },
+];
+
+const MEGA_MENUS = {
+  'hair-care': {
+    products: [
+      { label: 'Hibiscus & Brahmi Hair Cleanser', id: 'hibiscus-brahmi-hair-cleanser' },
+      { label: 'Amla & Mulethi Hair Conditioner', id: 'amla-mulethi-hair-conditioner' },
+      { label: 'Complete Hair Revival Duo (Save ₹129)', anchor: '#kits-combos' },
+    ],
+    botanicals: [
+      { label: 'Hibiscus & Brahmi', ingredientId: 'hibiscus-brahmi' },
+      { label: 'Amla & Mulethi', ingredientId: 'amla-mulethi' },
+    ],
+    featuredRitual: {
+      title: 'Complete Hair Revival Duo',
+      subtitle: 'Sulphate-free botanical cleanser + conditioner • ₹899',
+      image: '/images/cat-haircare.jpg',
+      anchor: '#kits-combos',
+    },
+  },
+  'skin-body': {
+    products: [
+      { label: 'Oudh & Green Tea Body Cleanser', id: 'oudh-green-tea-body-cleanser' },
+      { label: 'Lavender & Neroli Hand & Body Lotion', id: 'lavender-neroli-lotion' },
+      { label: 'Saffron & Lemon Face Cleanser', id: 'saffron-lemon-face-cleanser' },
+      { label: 'Chamomile & Narangi Face Cleanser', id: 'chamomile-narangi-face-cleanser' },
+    ],
+    botanicals: [
+      { label: 'Oudh & Green Tea', ingredientId: 'oudh-green-tea' },
+      { label: 'Saffron & Lemon', ingredientId: 'saffron-lemon' },
+      { label: 'Lavender & Neroli', ingredientId: 'lavender-neroli' },
+      { label: 'Sandalwood & Turmeric', ingredientId: 'sandalwood-turmeric' },
+    ],
+    featuredRitual: {
+      title: 'Daily Body Indulgence Kit',
+      subtitle: 'Antioxidant wash + floral barrier lotion • ₹829',
+      image: '/images/cat-combos.jpg',
+      anchor: '#kits-combos',
+    },
+  },
+};
+
+const QUICK_VISUAL_CATS = [
+  { id: 'hair', label: 'Hair', image: '/images/cat-haircare.jpg', bg: 'bg-[#e4ebdb]', anchor: '#bestsellers' },
+  { id: 'skin', label: 'Skin', image: '/images/prod-saffron-cleanser.jpg', bg: 'bg-[#eae2da]', anchor: '#new-launches' },
+  { id: 'body', label: 'Body', image: '/images/cat-bodycare.jpg', bg: 'bg-[#e4ebdb]', anchor: '#bestsellers' },
+  { id: 'soaps', label: 'Soaps', image: '/images/cat-soaps.jpg', bg: 'bg-[#eae2da]', anchor: '#new-launches' },
+];
 
 /**
  * Shopify OS 2.0 Mapping: sections/header.liquid
- * Layout: Graffeine Tales structured single-row bar on Chalk Pastel (#fbf9eb)
- * Left: Logo | Center: Single-row nav + Mega-dropdown | Right: Search, Account, Cart
- * Mobile (<768px): Left Hamburger | Centered Logo | Right Search + Cart
+ * - Desktop (1024px+): "Floating Botanical Pill & Mega-Shelf"
+ * - Mobile (<1024px): 56px sticky bar + 90vw "Thumb-Zone Drawer + Visual Category Strip"
  */
 export default function Header({
   cartCount,
   onOpenCart,
-  onSelectCategory,
   onOpenProduct,
   onOpenPolicy,
   onOpenAccount,
+  onSelectConcern,
+  onSelectIngredient,
   onGoHome,
-  onOpenEcocert,
 }) {
-  const [scrolled, setScrolled] = useState(false);
-  const [activeMegaMenu, setActiveMegaMenu] = useState(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [activeMega, setActiveMega] = useState(null);
+  const [searchExpanded, setSearchExpanded] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [mobileAccordion, setMobileAccordion] = useState('concern');
   const searchInputRef = useRef(null);
-  const headerRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (searchOpen && searchInputRef.current) {
+    if (searchExpanded && searchInputRef.current) {
       searchInputRef.current.focus();
     }
-  }, [searchOpen]);
+  }, [searchExpanded]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
-        setActiveMegaMenu(null);
-        setSearchOpen(false);
-        setMobileMenuOpen(false);
+        setActiveMega(null);
+        setSearchExpanded(false);
+        setMobileDrawerOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleNavClick = (item, e) => {
-    if (item.policyId) {
-      e.preventDefault();
-      onOpenPolicy(item.policyId);
-      setActiveMegaMenu(null);
-      setMobileMenuOpen(false);
+  const jumpToAnchor = (anchor) => {
+    setActiveMega(null);
+    setMobileDrawerOpen(false);
+    if (onGoHome) {
+      onGoHome(anchor);
       return;
     }
-    if (item.id === 'ecocert' && onOpenEcocert) {
-      e.preventDefault();
-      onOpenEcocert();
-      setActiveMegaMenu(null);
-      setMobileMenuOpen(false);
-      return;
-    }
-    if (item.filter) {
-      e.preventDefault();
-      onSelectCategory(item.filter);
-    }
-    setActiveMegaMenu(null);
-    setMobileMenuOpen(false);
+    const target = document.querySelector(anchor);
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleMegaLinkClick = (link) => {
-    if (link.productId) {
-      const found = PRODUCTS.find((p) => p.id === link.productId);
-      if (found) onOpenProduct(found);
-    } else if (link.filter) {
-      onSelectCategory(link.filter);
-    } else if (link.href) {
-      if (onGoHome) onGoHome(link.href);
-      else {
-        const target = document.querySelector(link.href);
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-    setActiveMegaMenu(null);
-  };
-
-  const trimmedQuery = searchQuery.trim().toLowerCase();
-  const searchResults = trimmedQuery
+  const trimmed = searchQuery.trim().toLowerCase();
+  const searchResults = trimmed
     ? PRODUCTS.filter(
         (p) =>
-          p.title.toLowerCase().includes(trimmedQuery) ||
-          p.subtitle.toLowerCase().includes(trimmedQuery) ||
-          p.categoryLabel.toLowerCase().includes(trimmedQuery) ||
-          p.ingredients.toLowerCase().includes(trimmedQuery)
+          p.title.toLowerCase().includes(trimmed) ||
+          p.subtitle.toLowerCase().includes(trimmed) ||
+          p.categoryLabel.toLowerCase().includes(trimmed) ||
+          p.ingredients.toLowerCase().includes(trimmed)
       )
     : [];
 
-  const activeNavObj = NAV_ITEMS.find((n) => n.id === activeMegaMenu);
+  const activeMegaData = activeMega ? MEGA_MENUS[activeMega] : null;
 
   return (
     <header
-      ref={headerRef}
-      onMouseLeave={() => setActiveMegaMenu(null)}
-      className={`sticky top-0 z-40 bg-[#fbf9eb]/95 backdrop-blur-md border-b border-[#eae2da] transition-shadow duration-200 ${
-        scrolled ? 'shadow-[0_6px_24px_rgba(31,36,33,0.06)]' : ''
-      }`}
+      onMouseLeave={() => setActiveMega(null)}
+      className="sticky top-0 z-40 bg-[#fbf9eb]/95 backdrop-blur-md border-b border-[#eae2da]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] md:h-[78px] flex items-center justify-between gap-4">
-        {/* Mobile Left: Hamburger */}
-        <div className="flex items-center md:hidden">
+      {/* Mobile Bar (56px height) */}
+      <div className="lg:hidden max-w-7xl mx-auto px-3.5 h-14 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-0.5">
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(true)}
+            onClick={() => setMobileDrawerOpen(true)}
             aria-label="Open navigation menu"
-            className="w-11 h-11 -ml-2 flex items-center justify-center rounded-md text-[#1f2421] hover:bg-[#eae2da]/60 transition-colors cursor-pointer"
+            className="w-10 h-10 -ml-1.5 flex items-center justify-center rounded-full text-[#1f2421] hover:bg-[#e4ebdb]/60 cursor-pointer"
           >
-            <Menu className="w-5 h-5" strokeWidth={1.7} />
+            {/* Minimal 2-line menu trigger */}
+            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <line x1="4" y1="8.5" x2="20" y2="8.5" />
+              <line x1="4" y1="15.5" x2="15" y2="15.5" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSearchExpanded((v) => !v)}
+            aria-label="Toggle search"
+            className="w-10 h-10 flex items-center justify-center rounded-full text-[#1f2421] hover:bg-[#e4ebdb]/60 cursor-pointer"
+          >
+            {searchExpanded ? <X className="w-4.5 h-4.5" /> : <Search className="w-4.5 h-4.5" />}
           </button>
         </div>
 
-        {/* Left (Desktop) / Center (Mobile): Approved Naija ORGANICS Wordmark */}
+        {/* Centered Mobile Wordmark */}
         <a
           href="#top"
           onClick={(e) => {
-            if (onGoHome) {
-              e.preventDefault();
-              onGoHome('#top');
-            }
+            e.preventDefault();
+            jumpToAnchor('#top');
           }}
-          className="flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-[#4a6d52] rounded-sm px-1 py-0.5 cursor-pointer"
+          className="flex flex-col items-center leading-none cursor-pointer"
           aria-label="Naija ORGANICS Home"
         >
-          <NaijaLogo variant="ink" size="md" />
+          <span className="font-editorial text-[23px] font-semibold tracking-[-0.02em] text-[#1f2421]">
+            Naija <span className="font-sans text-[10px] font-medium tracking-[0.22em] uppercase">ORGANICS</span>
+          </span>
         </a>
 
-        {/* Desktop Center: Single-Row Navigation Links */}
-        <nav className="hidden md:flex items-center justify-center gap-6 lg:gap-8" aria-label="Primary navigation">
-          {NAV_ITEMS.map((item) => {
-            const hasMega = Boolean(item.megaMenu);
-            const isOpen = activeMegaMenu === item.id;
+        {/* Right Cart Icon with #4a6d52 Badge */}
+        <button
+          type="button"
+          onClick={onOpenCart}
+          aria-label={`Open cart with ${cartCount} items`}
+          className="relative w-10 h-10 -mr-1 flex items-center justify-center rounded-full text-[#1f2421] hover:bg-[#e4ebdb]/60 cursor-pointer"
+        >
+          <ShoppingBag className="w-5 h-5" strokeWidth={1.7} />
+          <span className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#4a6d52] text-[#fbf9eb] text-[10px] font-semibold flex items-center justify-center">
+            {cartCount}
+          </span>
+        </button>
+      </div>
+
+      {/* Desktop Bar (1024px+): Floating Botanical Pill & Mega-Shelf */}
+      <div className="hidden lg:flex max-w-7xl mx-auto px-6 lg:px-8 h-[76px] items-center justify-between gap-4">
+        {/* Left: Melion Wordmark + Organic Leaf / COSMOS Micro-Badge */}
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            jumpToAnchor('#top');
+          }}
+          className="flex flex-col items-start shrink-0 group cursor-pointer"
+          aria-label="Naija ORGANICS Home"
+        >
+          <div className="flex items-baseline gap-1.5 leading-none">
+            <span className="font-editorial text-[28px] font-semibold tracking-[-0.02em] text-[#1f2421]">
+              Naija
+            </span>
+            <span className="font-sans text-[11px] font-medium tracking-[0.26em] uppercase text-[#1f2421]">
+              ORGANICS
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1 text-[9.5px] font-medium tracking-[0.12em] uppercase text-[#4a6d52] mt-1">
+            <Leaf className="w-2.5 h-2.5" />
+            <span>ECOCERT COSMOS</span>
+          </span>
+        </a>
+
+        {/* Center: Floating Mint Green Pill Navigation */}
+        <nav
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#e4ebdb] border border-[#4a6d52]/15"
+          aria-label="Primary navigation"
+        >
+          {DESKTOP_PILL_NAV.map((item) => {
+            const isOpen = activeMega === item.id;
             return (
               <div
                 key={item.id}
-                className="relative py-2"
-                onMouseEnter={() => setActiveMegaMenu(hasMega ? item.id : null)}
+                onMouseEnter={() => setActiveMega(item.hasMega ? item.id : null)}
               >
-                <a
-                  href={item.href}
-                  onClick={(e) => handleNavClick(item, e)}
-                  className={`relative inline-flex items-center gap-1 text-[13.5px] font-medium tracking-[0.01em] transition-colors duration-200 cursor-pointer py-1 ${
-                    isOpen ? 'text-[#4a6d52]' : 'text-[#1f2421] hover:text-[#4a6d52]'
-                  } after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-full after:bg-[#4a6d52] after:origin-left after:transition-transform after:duration-200 ${
-                    isOpen ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100'
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (item.hasMega) {
+                      setActiveMega((prev) => (prev === item.id ? null : item.id));
+                    } else {
+                      jumpToAnchor(item.anchor);
+                    }
+                  }}
+                  className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    isOpen
+                      ? 'bg-[#4a6d52] text-[#fbf9eb]'
+                      : 'text-[#1f2421] hover:bg-white/70 hover:text-[#4a6d52]'
                   }`}
                 >
                   <span>{item.label}</span>
-                  {hasMega && (
+                  {item.hasMega && (
                     <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-                      strokeWidth={1.8}
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
                     />
                   )}
-                </a>
+                </button>
               </div>
             );
           })}
         </nav>
 
-        {/* Right: Utility Icons (Search, Account, Cart) */}
-        <div className="flex items-center gap-1 sm:gap-2">
-          <button
-            type="button"
-            onClick={() => setSearchOpen((prev) => !prev)}
-            aria-label="Toggle predictive search"
-            aria-expanded={searchOpen}
-            className="w-11 h-11 flex items-center justify-center rounded-full text-[#1f2421] hover:bg-[#eae2da]/60 hover:text-[#4a6d52] transition-colors cursor-pointer"
-          >
-            {searchOpen ? <X className="w-5 h-5" strokeWidth={1.7} /> : <Search className="w-5 h-5" strokeWidth={1.7} />}
-          </button>
+        {/* Right Utilities: Search Pill, Account Icon, Forest Green Cart Pill */}
+        <div className="flex items-center gap-2 shrink-0">
+          {searchExpanded ? (
+            <div className="relative flex items-center w-60">
+              <Search className="w-3.5 h-3.5 text-[#8d7c68] absolute left-3 pointer-events-none" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search ingredients, concerns..."
+                aria-label="Search ingredients or concerns"
+                className="w-full pl-8 pr-8 py-1.5 rounded-full bg-white border border-[#4a6d52]/35 text-xs text-[#1f2421] placeholder:text-[#8d7c68] focus:outline-none focus:border-[#4a6d52]"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchExpanded(false);
+                  setSearchQuery('');
+                }}
+                aria-label="Close search"
+                className="absolute right-2.5 text-[#8d7c68] hover:text-[#1f2421] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setSearchExpanded(true)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-[#eae2da] hover:border-[#4a6d52]/40 text-xs text-[#8d7c68] hover:text-[#1f2421] transition-colors cursor-pointer"
+            >
+              <Search className="w-3.5 h-3.5 text-[#4a6d52]" />
+              <span className="hidden xl:inline">Search ingredients, concerns...</span>
+              <span className="xl:hidden">Search</span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={onOpenAccount}
             aria-label="Customer account"
-            className="hidden sm:flex w-11 h-11 items-center justify-center rounded-full text-[#1f2421] hover:bg-[#eae2da]/60 hover:text-[#4a6d52] transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full bg-white border border-[#eae2da] hover:border-[#4a6d52]/40 flex items-center justify-center text-[#1f2421] hover:text-[#4a6d52] transition-colors cursor-pointer"
           >
-            <User className="w-5 h-5" strokeWidth={1.7} />
+            <User className="w-4 h-4" strokeWidth={1.7} />
           </button>
 
           <button
             type="button"
             onClick={onOpenCart}
-            aria-label={`Open shopping cart with ${cartCount} items`}
-            className="relative w-11 h-11 flex items-center justify-center rounded-full text-[#1f2421] hover:bg-[#eae2da]/60 hover:text-[#4a6d52] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#4a6d52] hover:bg-[#3b5842] text-[#fbf9eb] text-xs font-medium transition-colors cursor-pointer shadow-xs"
           >
-            <ShoppingBag className="w-5 h-5" strokeWidth={1.7} />
-            <span
-              className={`absolute top-1.5 right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-semibold flex items-center justify-center transition-colors ${
-                cartCount > 0 ? 'bg-[#4a6d52] text-[#fbf9eb]' : 'bg-[#eae2da] text-[#1f2421]'
-              }`}
-            >
-              {cartCount}
-            </span>
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span>Cart • {cartCount}</span>
           </button>
         </div>
       </div>
 
-      {/* Desktop Mega-Dropdown */}
-      {activeNavObj?.megaMenu && (
-        <div className="hidden md:block absolute left-0 right-0 top-full bg-[#fbf9eb] border-b border-[#eae2da] shadow-[0_18px_40px_rgba(31,36,33,0.08)]">
-          <div className="max-w-7xl mx-auto px-8 py-8 grid grid-cols-12 gap-8 items-center">
-            <div className="col-span-4 pr-6 border-r border-[#eae2da]">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-[#8d7c68] font-semibold mb-2">
-                {activeNavObj.label}
+      {/* Desktop Mega-Shelf Dropdown */}
+      {activeMegaData && (
+        <div className="hidden lg:block absolute left-0 right-0 top-full bg-[#fbf9eb] border-b border-[#eae2da] shadow-[0_18px_40px_rgba(31,36,33,0.08)]">
+          <div className="max-w-7xl mx-auto px-8 py-7 grid grid-cols-12 gap-8 items-start">
+            {/* Column 1: By Product */}
+            <div className="col-span-4 space-y-3 border-r border-[#eae2da] pr-6">
+              <p className="text-[11px] uppercase tracking-[0.16em] text-[#8d7c68] font-semibold">
+                By Product
               </p>
-              <h3 className="font-editorial text-2xl text-[#1f2421] mb-2">
-                {activeNavObj.megaMenu.heading}
-              </h3>
-              <p className="text-xs leading-relaxed text-[#525854]">
-                {activeNavObj.megaMenu.description}
-              </p>
-            </div>
-
-            <div className="col-span-4">
-              <ul className="space-y-2.5">
-                {activeNavObj.megaMenu.links.map((link) => (
-                  <li key={link.label}>
+              <ul className="space-y-2">
+                {activeMegaData.products.map((prod) => (
+                  <li key={prod.label}>
                     <button
                       type="button"
-                      onClick={() => handleMegaLinkClick(link)}
-                      className="group flex items-center justify-between w-full text-left text-sm text-[#1f2421] hover:text-[#4a6d52] py-1 transition-colors cursor-pointer"
+                      onClick={() => {
+                        if (prod.id) {
+                          const found = PRODUCTS.find((p) => p.id === prod.id);
+                          if (found) onOpenProduct(found);
+                          setActiveMega(null);
+                        } else if (prod.anchor) {
+                          jumpToAnchor(prod.anchor);
+                        }
+                      }}
+                      className="group flex items-center justify-between w-full text-left text-xs sm:text-[13px] font-medium text-[#1f2421] hover:text-[#4a6d52] py-1 cursor-pointer transition-colors"
                     >
-                      <span>{link.label}</span>
-                      <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+                      <span>{prod.label}</span>
+                      <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </button>
                   </li>
                 ))}
               </ul>
             </div>
 
+            {/* Column 2: By Botanical */}
+            <div className="col-span-4 space-y-3 border-r border-[#eae2da] pr-6">
+              <p className="text-[11px] uppercase tracking-[0.16em] text-[#8d7c68] font-semibold">
+                By Botanical
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {activeMegaData.botanicals.map((bot) => (
+                  <button
+                    key={bot.ingredientId}
+                    type="button"
+                    onClick={() => {
+                      if (onSelectIngredient) onSelectIngredient(bot.ingredientId);
+                      jumpToAnchor('#shop-ingredients');
+                    }}
+                    className="px-3 py-1.5 rounded-full bg-white border border-[#eae2da] hover:border-[#4a6d52] hover:bg-[#e4ebdb]/60 text-xs font-medium text-[#1f2421] transition-colors cursor-pointer"
+                  >
+                    {bot.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Column 3: Featured Ritual Card */}
             <div className="col-span-4">
-              {activeNavObj.megaMenu.featured && (
-                <button
-                  type="button"
-                  onClick={() => handleMegaLinkClick({ productId: activeNavObj.megaMenu.featured.productId })}
-                  className="group flex items-center gap-4 w-full text-left p-3 rounded-xl bg-[#e4ebdb]/55 hover:bg-[#e4ebdb] transition-colors cursor-pointer border border-[#eae2da]"
-                >
-                  <img
-                    src={activeNavObj.megaMenu.featured.image}
-                    alt={activeNavObj.megaMenu.featured.title}
-                    className="w-20 h-20 rounded-lg object-cover shrink-0"
-                  />
-                  <div>
-                    <span className="text-[10px] uppercase tracking-[0.14em] text-[#4a6d52] font-semibold">
-                      Featured Essential
-                    </span>
-                    <p className="font-editorial text-lg text-[#1f2421] leading-snug mt-0.5 group-hover:text-[#4a6d52] transition-colors">
-                      {activeNavObj.megaMenu.featured.title}
-                    </p>
-                    <p className="text-xs text-[#525854] mt-0.5">
-                      {activeNavObj.megaMenu.featured.subtitle}
-                    </p>
-                  </div>
-                </button>
-              )}
+              <div className="rounded-2xl bg-[#e4ebdb] border border-[#4a6d52]/15 p-3.5 flex items-center gap-4">
+                <img
+                  src={activeMegaData.featuredRitual.image}
+                  alt={activeMegaData.featuredRitual.title}
+                  className="w-20 h-20 rounded-xl object-cover shrink-0"
+                />
+                <div className="space-y-1.5">
+                  <span className="text-[10px] uppercase tracking-[0.14em] text-[#4a6d52] font-semibold">
+                    Featured Ritual
+                  </span>
+                  <h3 className="font-editorial text-lg text-[#1f2421] leading-snug">
+                    {activeMegaData.featuredRitual.title}
+                  </h3>
+                  <p className="text-[11px] text-[#525854]">
+                    {activeMegaData.featuredRitual.subtitle}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => jumpToAnchor(activeMegaData.featuredRitual.anchor)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#4a6d52] hover:underline cursor-pointer pt-0.5"
+                  >
+                    <span>Shop Ritual</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Predictive Search Bar Dropdown */}
-      {searchOpen && (
-        <div className="border-t border-[#eae2da] bg-[#fbf9eb] shadow-lg">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4">
-            <div className="relative flex items-center">
-              <Search className="w-4 h-4 text-[#8d7c68] absolute left-4 pointer-events-none" />
+      {/* Mobile Search Input Bar + Instant Results Dropdown (Shared Desktop/Mobile) */}
+      {searchExpanded && (
+        <div className="border-t border-[#eae2da] bg-[#fbf9eb] shadow-md">
+          <div className="max-w-3xl mx-auto px-4 py-3 space-y-3">
+            {/* Mobile input (desktop input is inline above) */}
+            <div className="lg:hidden relative flex items-center">
+              <Search className="w-4 h-4 text-[#8d7c68] absolute left-3.5 pointer-events-none" />
               <input
-                ref={searchInputRef}
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search Hibiscus, Saffron, Soap, Amla..."
+                placeholder="Search ingredients, concerns..."
                 aria-label="Search Naija ORGANICS products"
-                className="w-full pl-11 pr-10 py-3 rounded-full bg-white border border-[#eae2da] text-sm text-[#1f2421] placeholder:text-[#8d7c68]/75 focus:outline-none focus:border-[#4a6d52]"
+                className="w-full pl-10 pr-9 py-2.5 rounded-full bg-white border border-[#eae2da] text-xs text-[#1f2421] focus:outline-none focus:border-[#4a6d52]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-3 p-1.5 text-[#8d7c68] hover:text-[#1f2421] cursor-pointer"
+                  className="absolute right-3 text-[#8d7c68]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
             </div>
 
-            {trimmedQuery && (
-              <div className="mt-3 pt-3 border-t border-[#eae2da]">
+            {trimmed && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto drawer-scroll">
                 {searchResults.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto drawer-scroll">
-                    {searchResults.map((product) => (
-                      <button
-                        key={product.id}
-                        type="button"
-                        onClick={() => {
-                          onOpenProduct(product);
-                          setSearchOpen(false);
-                          setSearchQuery('');
-                        }}
-                        className="flex items-center gap-3 p-2.5 rounded-xl bg-white hover:bg-[#e4ebdb]/50 border border-[#eae2da] text-left transition-colors cursor-pointer"
-                      >
-                        <img
-                          src={product.image}
-                          alt={product.title}
-                          className="w-12 h-12 rounded-lg object-cover shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-medium text-[#1f2421] truncate">{product.title}</p>
-                          <p className="text-[11px] text-[#525854]">
-                            {product.variants[0].label} • ₹{product.variants[0].price}
-                          </p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
+                  searchResults.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        onOpenProduct(p);
+                        setSearchExpanded(false);
+                        setSearchQuery('');
+                      }}
+                      className="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-[#eae2da] hover:border-[#4a6d52] text-left cursor-pointer"
+                    >
+                      <img src={p.image} alt={p.title} className="w-11 h-11 rounded-lg object-cover shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium text-[#1f2421] truncate">{p.title}</p>
+                        <p className="text-[11px] text-[#4a6d52] font-semibold">
+                          {p.volume} • ₹{p.price}
+                        </p>
+                      </div>
+                    </button>
+                  ))
                 ) : (
-                  <div className="py-6 text-center">
-                    <p className="text-sm text-[#1f2421] font-medium">
-                      No formulations found for “{searchQuery}”
-                    </p>
-                    <p className="text-xs text-[#525854] mt-1">
-                      Try searching for Hibiscus, Saffron, Lavender, Chamomile, or Handmade Soap.
-                    </p>
-                  </div>
+                  <p className="col-span-full text-xs text-center text-[#525854] py-4">
+                    No botanicals matched “{searchQuery}”. Try Oudh, Hibiscus, Saffron, or Soap.
+                  </p>
                 )}
               </div>
             )}
@@ -346,59 +471,185 @@ export default function Header({
         </div>
       )}
 
-      {/* Mobile Slide-Over Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+      {/* Mobile Thumb-Zone Navigation Drawer (90vw) */}
+      {mobileDrawerOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
           <div
             className="fixed inset-0 bg-[#1f2421]/45 backdrop-blur-xs"
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={() => setMobileDrawerOpen(false)}
           />
-          <div className="relative w-[84%] max-w-xs h-full bg-[#fbf9eb] shadow-2xl flex flex-col justify-between overflow-y-auto">
-            <div>
-              <div className="px-5 h-[72px] flex items-center justify-between border-b border-[#eae2da]">
-                <NaijaLogo variant="forest" size="sm" />
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="w-11 h-11 flex items-center justify-center rounded-full text-[#1f2421] hover:bg-[#eae2da]"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
 
-              <nav className="px-5 py-6 space-y-1">
-                {NAV_ITEMS.map((item) => (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    onClick={(e) => handleNavClick(item, e)}
-                    className="flex items-center justify-between py-3.5 text-base font-medium text-[#1f2421] border-b border-[#eae2da]/70 hover:text-[#4a6d52]"
-                  >
-                    <span>{item.label}</span>
-                    <ArrowRight className="w-4 h-4 text-[#8d7c68]" />
-                  </a>
-                ))}
-              </nav>
-            </div>
-
-            <div className="p-5 bg-[#e4ebdb]/60 border-t border-[#eae2da] space-y-3">
+          <aside className="relative w-[90vw] max-w-sm h-full bg-[#fbf9eb] shadow-2xl flex flex-col justify-between overflow-hidden">
+            {/* Drawer Header */}
+            <div className="px-4 h-14 flex items-center justify-between border-b border-[#eae2da] shrink-0">
+              <span className="font-editorial text-xl font-semibold text-[#1f2421]">
+                Naija <span className="font-sans text-[9.5px] tracking-[0.22em] uppercase">ORGANICS</span>
+              </span>
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenAccount();
-                }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full border border-[#4a6d52] text-[#4a6d52] text-xs font-medium"
+                onClick={() => setMobileDrawerOpen(false)}
+                aria-label="Close navigation menu"
+                className="w-9 h-9 rounded-full flex items-center justify-center text-[#1f2421] hover:bg-[#eae2da]/60"
               >
-                <User className="w-4 h-4" />
-                <span>My Account</span>
+                <X className="w-5 h-5" />
               </button>
-              <p className="text-[11px] text-center text-[#525854]">
-                ECOCERT COSMOS Organic • 100% Vegan
-              </p>
             </div>
-          </div>
+
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto drawer-scroll p-4 space-y-5">
+              {/* Top Quick-Visual Category Strip (4 Mini-Cards) */}
+              <div className="grid grid-cols-4 gap-2">
+                {QUICK_VISUAL_CATS.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => jumpToAnchor(cat.anchor)}
+                    className={`rounded-xl ${cat.bg} border border-[#eae2da] p-1.5 flex flex-col items-center gap-1.5 text-center cursor-pointer`}
+                  >
+                    <img
+                      src={cat.image}
+                      alt={cat.label}
+                      className="w-full aspect-square rounded-lg object-cover"
+                    />
+                    <span className="text-[11px] font-medium text-[#1f2421]">{cat.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Accordions: Shop by Concern & Shop by Ingredient */}
+              <div className="border-y border-[#eae2da] divide-y divide-[#eae2da]">
+                <div className="py-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setMobileAccordion(mobileAccordion === 'concern' ? null : 'concern')}
+                    className="w-full flex items-center justify-between py-1.5 text-sm font-medium text-[#1f2421]"
+                  >
+                    <span>Shop by Concern</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#4a6d52] transition-transform ${
+                        mobileAccordion === 'concern' ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {mobileAccordion === 'concern' && (
+                    <div className="pt-2 pb-1 flex flex-wrap gap-1.5">
+                      {CONCERNS.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => {
+                            if (onSelectConcern) onSelectConcern(c.id);
+                            jumpToAnchor('#shop-concerns');
+                          }}
+                          className="px-3 py-1.5 rounded-full bg-white border border-[#eae2da] text-[11px] font-medium text-[#1f2421]"
+                        >
+                          {c.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="py-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setMobileAccordion(mobileAccordion === 'ingredient' ? null : 'ingredient')}
+                    className="w-full flex items-center justify-between py-1.5 text-sm font-medium text-[#1f2421]"
+                  >
+                    <span>Shop by Ingredient</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#4a6d52] transition-transform ${
+                        mobileAccordion === 'ingredient' ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {mobileAccordion === 'ingredient' && (
+                    <div className="pt-2 pb-1 flex flex-wrap gap-1.5">
+                      {INGREDIENTS_SHOWCASE.map((ing) => (
+                        <button
+                          key={ing.id}
+                          type="button"
+                          onClick={() => {
+                            if (onSelectIngredient) onSelectIngredient(ing.id);
+                            jumpToAnchor('#shop-ingredients');
+                          }}
+                          className="px-3 py-1.5 rounded-full bg-white border border-[#eae2da] text-[11px] font-medium text-[#1f2421]"
+                        >
+                          {ing.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Direct Navigation Links */}
+              <ul className="space-y-1 text-sm font-medium text-[#1f2421]">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => jumpToAnchor('#kits-combos')}
+                    className="w-full flex items-center justify-between py-2.5 border-b border-[#eae2da]/60"
+                  >
+                    <span>Kits & Combos ({COMBO_KITS.length})</span>
+                    <ArrowRight className="w-4 h-4 text-[#8d7c68]" />
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => jumpToAnchor('#ecocert-certified')}
+                    className="w-full flex items-center justify-between py-2.5 border-b border-[#eae2da]/60"
+                  >
+                    <span>ECOCERT COSMOS Certification</span>
+                    <ArrowRight className="w-4 h-4 text-[#8d7c68]" />
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => jumpToAnchor('#journal')}
+                    className="w-full flex items-center justify-between py-2.5"
+                  >
+                    <span>The Botanical Journal</span>
+                    <ArrowRight className="w-4 h-4 text-[#8d7c68]" />
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Pinned Drawer Footer */}
+            <div className="p-4 bg-[#e4ebdb] border-t border-[#eae2da] space-y-3 shrink-0">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileDrawerOpen(false);
+                    onOpenPolicy('track-order');
+                  }}
+                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-full bg-white border border-[#eae2da] text-xs font-medium text-[#1f2421]"
+                >
+                  <PackageCheck className="w-3.5 h-3.5 text-[#4a6d52]" />
+                  <span>Track Order</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileDrawerOpen(false);
+                    onOpenAccount();
+                  }}
+                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-full bg-[#4a6d52] text-xs font-medium text-[#fbf9eb]"
+                >
+                  <User className="w-3.5 h-3.5" />
+                  <span>Account</span>
+                </button>
+              </div>
+              <div className="flex items-center justify-center gap-2 text-[10.5px] font-medium text-[#4a6d52]">
+                <EcocertSeal className="w-6 h-6" tone="forest" />
+                <span>ECOCERT COSMOS-Organic Certified</span>
+              </div>
+            </div>
+          </aside>
         </div>
       )}
     </header>

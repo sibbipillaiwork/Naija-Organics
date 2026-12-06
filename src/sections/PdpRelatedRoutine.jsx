@@ -4,7 +4,7 @@ import { PRODUCTS } from '../data/storeData';
 
 const RELATED_IDS = [
   'lavender-neroli-lotion',
-  'chamomile-narangi-body-cleanser',
+  'chamomile-narangi-face-cleanser',
   'sandalwood-turmeric-soap',
   'saffron-lemon-face-cleanser',
 ];
@@ -62,7 +62,7 @@ export default function PdpRelatedRoutine({ onAddToCart, onOpenProduct }) {
           {related.map((item) => {
             const defaultVariant = item.variants[item.defaultVariantIndex || 0];
             const badgeTone =
-              item.badgeTone === 'forest'
+              item.badgeTone === 'forest' || item.badge === 'Bestseller'
                 ? 'bg-[#4a6d52] text-[#fbf9eb]'
                 : 'bg-[#8d7c68] text-[#fbf9eb]';
 

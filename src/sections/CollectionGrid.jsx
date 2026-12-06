@@ -1,76 +1,74 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { CATEGORIES } from '../data/storeData';
+import { ArrowRight } from 'lucide-react';
+import { SHOP_CATEGORIES } from '../data/storeData';
 
 /**
- * Shopify OS 2.0 Mapping: sections/collection-list.liquid
- * 4 curated category cards with smooth hover zoom and direct collection filtering.
+ * Section 2: Shop By Categories
+ * - Desktop: Single horizontal row of 6 cards (lg:grid-cols-6)
+ * - Mobile: Stacked 2-column grid (3 rows, no horizontal swipe)
+ * - Full-width rounded CTA bar below: "View all products →"
  */
-export default function CollectionGrid({ onSelectCategory }) {
+export default function CollectionGrid({ onSelectCategory, onViewAllProducts }) {
   const handleCardClick = (cat) => {
-    if (cat.scrollTo) {
-      const el = document.querySelector(cat.scrollTo);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-      return;
+    if (cat.filter && onSelectCategory) {
+      onSelectCategory(cat.filter);
     }
-    onSelectCategory(cat.id);
-    const el = document.querySelector('#bestsellers');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    const target = document.querySelector(cat.anchor);
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <section className="py-14 sm:py-18 bg-[#fbf9eb]" aria-labelledby="categories-heading">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#8d7c68] font-semibold mb-1.5">
-              Curated Formulations
-            </p>
-            <h2 id="categories-heading" className="font-editorial text-3xl sm:text-4xl text-[#1f2421]">
-              Shop by Category
-            </h2>
-          </div>
-          <p className="text-xs sm:text-sm text-[#525854] max-w-md">
-            Thoughtfully formulated personal care crafted around traditional Indian botanicals and certified organic standards.
-          </p>
-        </div>
+    <section className="py-12 sm:py-16 bg-[#fbf9eb]" aria-labelledby="categories-heading">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+        <h2
+          id="categories-heading"
+          className="font-editorial text-3xl sm:text-4xl text-[#1f2421] text-center"
+        >
+          Shop By Categories
+        </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-          {CATEGORIES.map((cat) => (
+        {/* 6 Category Cards: 2x3 Mobile | 6-Across Desktop */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+          {SHOP_CATEGORIES.map((cat) => (
             <button
               key={cat.id}
               type="button"
               onClick={() => handleCardClick(cat)}
-              className="group text-left rounded-2xl overflow-hidden bg-white border border-[#eae2da] hover:border-[#4a6d52]/40 transition-all duration-300 shadow-[0_4px_20px_rgba(31,36,33,0.03)] hover:shadow-[0_14px_34px_rgba(74,109,82,0.10)] cursor-pointer flex flex-col"
+              className={`group relative aspect-[3/3.6] rounded-2xl overflow-hidden border border-[#eae2da] ${cat.bgTone} text-left cursor-pointer shadow-[0_4px_16px_rgba(31,36,33,0.04)]`}
             >
-              <div className={`relative w-full aspect-[4/4.2] overflow-hidden ${cat.bgTone}`}>
-                <img
-                  src={cat.image}
-                  alt={cat.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                />
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#fbf9eb]/90 backdrop-blur-xs text-[10px] font-medium tracking-wide text-[#4a6d52] border border-[#eae2da]">
-                  {cat.count}
-                </span>
-              </div>
+              <img
+                src={cat.image}
+                alt={cat.title}
+                loading="lazy"
+                className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              />
+              {/* Bottom Dark Gradient Scrim */}
+              <div
+                className="absolute inset-0 bg-gradient-to-t from-[#1f2421]/78 via-[#1f2421]/15 to-transparent"
+                aria-hidden="true"
+              />
 
-              <div className="p-4 sm:p-5 flex items-start justify-between gap-2 flex-1">
-                <div>
-                  <h3 className="font-editorial text-xl text-[#1f2421] group-hover:text-[#4a6d52] transition-colors leading-snug">
-                    {cat.title}
-                  </h3>
-                  <p className="text-xs text-[#525854] mt-1 leading-relaxed">
-                    {cat.subtitle}
-                  </p>
-                </div>
-                <span className="w-8 h-8 rounded-full bg-[#eae2da]/60 group-hover:bg-[#4a6d52] text-[#1f2421] group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-200 mt-0.5">
-                  <ArrowUpRight className="w-4 h-4" />
+              <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+                <span className="font-sans text-xs sm:text-[13px] font-medium text-[#fbf9eb] leading-snug">
+                  {cat.title}
+                </span>
+                <span className="w-7 h-7 rounded-full bg-[#fbf9eb]/90 group-hover:bg-[#4a6d52] text-[#1f2421] group-hover:text-[#fbf9eb] flex items-center justify-center shrink-0 transition-colors">
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
             </button>
           ))}
         </div>
+
+        {/* Full-Width Rounded Bar CTA */}
+        <button
+          type="button"
+          onClick={onViewAllProducts}
+          className="w-full py-3.5 px-6 rounded-full bg-[#4a6d52] hover:bg-[#3b5842] text-[#fbf9eb] text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+        >
+          <span>View all products</span>
+          <ArrowRight className="w-4 h-4" />
+        </button>
       </div>
     </section>
   );

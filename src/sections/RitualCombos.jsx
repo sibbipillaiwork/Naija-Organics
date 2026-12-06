@@ -1,113 +1,158 @@
-import React from 'react';
-import { ShoppingBag, Sparkles } from 'lucide-react';
-import { COMBO_BUNDLES } from '../data/storeData';
+import React, { useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { COMBO_KITS } from '../data/storeData';
 
 /**
- * Shopify OS 2.0 Mapping: sections/ritual-combos.liquid
- * Multi-product curated bundles in Rich Brown (#8d7c68) & Forest Green (#4a6d52).
- * Per pricing rules: "Save X% Combo" badges and compare-at bundle savings are reserved strictly for bundles.
+ * Section 9: Kits & Combos (Center-Stage Spotlight Carousel)
+ * Displays active combo kit large in center flanked by softened prev/next previews.
+ * Multi-pack savings pills (#dbb489 Faint Orange) and strikethrough MRP permitted strictly here.
  */
 export default function RitualCombos({ onAddComboToCart }) {
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  const prevIdx = (activeIdx - 1 + COMBO_KITS.length) % COMBO_KITS.length;
+  const nextIdx = (activeIdx + 1) % COMBO_KITS.length;
+
+  const activeKit = COMBO_KITS[activeIdx];
+  const prevKit = COMBO_KITS[prevIdx];
+  const nextKit = COMBO_KITS[nextIdx];
+
   return (
     <section
-      id="ritual-combos"
-      className="py-16 sm:py-22 bg-[#fbf9eb]"
-      aria-labelledby="rituals-heading"
+      id="kits-combos"
+      className="py-14 sm:py-18 bg-[#fbf9eb] overflow-hidden"
+      aria-labelledby="kits-combos-heading"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Highlight Banner Header */}
-        <div className="rounded-[28px] bg-[#4a6d52] text-[#fbf9eb] p-7 sm:p-10 lg:p-12 mb-8 sm:mb-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-[0_16px_44px_rgba(74,109,82,0.16)]">
-          <div className="max-w-2xl space-y-2.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 text-[#fbf9eb] text-[11px] font-medium tracking-wider uppercase">
-              <Sparkles className="w-3.5 h-3.5 text-[#dbb489]" />
-              <span>Curated Rituals & Value Combos</span>
-            </div>
-            <h2 id="rituals-heading" className="font-editorial text-3xl sm:text-4xl lg:text-[42px] leading-tight text-white">
-              Synergistic Botanical Routines — Built to Save
-            </h2>
-            <p className="text-xs sm:text-sm text-[#e4ebdb] leading-relaxed">
-              Pair complementary COSMOS Organic cleansers, conditioners, and cold-processed soaps for full ritual results and exclusive multi-pack bundle savings.
-            </p>
-          </div>
-          <div className="shrink-0 bg-[#8d7c68] text-[#fbf9eb] rounded-2xl px-5 py-4 border border-white/15 text-center lg:text-right">
-            <p className="text-[11px] uppercase tracking-[0.15em] text-[#fbf9eb]/85">Bundle Privilege</p>
-            <p className="font-editorial text-2xl sm:text-3xl text-white mt-0.5">Save up to 17%</p>
-            <p className="text-[11px] text-[#fbf9eb]/90 mt-0.5">+ Free Pan-India Shipping</p>
-          </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="text-center space-y-2">
+          <h2 id="kits-combos-heading" className="font-editorial text-3xl sm:text-4xl text-[#1f2421]">
+            Kits & Combos
+          </h2>
+          <p className="text-xs sm:text-sm text-[#525854]">
+            Curated organic routines with multi-pack bundle savings
+          </p>
         </div>
 
-        {/* Bundle Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {COMBO_BUNDLES.map((bundle) => {
-            const isForest = bundle.tone === 'forest';
-            return (
-              <article
-                key={bundle.id}
-                className={`rounded-2xl overflow-hidden border flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1 ${
-                  isForest
-                    ? 'bg-[#e4ebdb]/65 border-[#4a6d52]/25'
-                    : 'bg-[#eae2da]/75 border-[#8d7c68]/30'
-                }`}
+        {/* Center-Focused Trio Spotlight Stage */}
+        <div className="relative flex items-center justify-center gap-3 sm:gap-6">
+          {/* Left Flanking Preview */}
+          <button
+            type="button"
+            onClick={() => setActiveIdx(prevIdx)}
+            aria-label={`Select ${prevKit.title}`}
+            className="hidden md:block w-48 lg:w-64 rounded-2xl overflow-hidden bg-[#eae2da]/50 border border-[#eae2da] opacity-55 hover:opacity-80 scale-90 transition-all cursor-pointer shrink-0 text-left"
+          >
+            <img
+              src={prevKit.image}
+              alt={prevKit.title}
+              className="w-full aspect-[4/4.2] object-cover"
+            />
+            <div className="p-3">
+              <p className="text-xs font-semibold text-[#1f2421] truncate">{prevKit.title}</p>
+              <p className="text-[11px] text-[#4a6d52] font-semibold">₹{prevKit.price}</p>
+            </div>
+          </button>
+
+          {/* Left Arrow */}
+          <button
+            type="button"
+            onClick={() => setActiveIdx(prevIdx)}
+            aria-label="Previous combo kit"
+            className="w-10 h-10 rounded-full bg-white border border-[#eae2da] hover:border-[#4a6d52] text-[#1f2421] flex items-center justify-center shadow-xs transition-colors cursor-pointer shrink-0"
+          >
+            <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
+          </button>
+
+          {/* Active Center Kit */}
+          <article className="w-full max-w-md rounded-3xl bg-white border border-[#eae2da] overflow-hidden shadow-[0_18px_46px_rgba(74,109,82,0.10)]">
+            <div className="relative aspect-[4/3.8] bg-[#e4ebdb]">
+              <img
+                src={activeKit.image}
+                alt={activeKit.title}
+                className="w-full h-full object-cover"
+              />
+              <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#dbb489] text-[#1f2421] text-[11px] font-semibold tracking-wide shadow-xs">
+                {activeKit.savingsBadge}
+              </span>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-3 text-center">
+              <div>
+                <h3 className="font-sans text-base sm:text-lg font-semibold text-[#1f2421]">
+                  {activeKit.title}
+                </h3>
+                <p className="text-[11px] font-medium text-[#4a6d52] mt-1">
+                  {activeKit.includes}
+                </p>
+                <p className="text-xs text-[#525854] mt-1.5 leading-relaxed">
+                  {activeKit.benefit}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-center gap-2.5 pt-1">
+                <span className="text-xl font-semibold text-[#1f2421]">
+                  ₹{activeKit.price}
+                </span>
+                <span className="text-sm text-[#8d7c68] line-through">
+                  ₹{activeKit.compareAtPrice}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#dbb489] text-[#1f2421] text-[10.5px] font-semibold">
+                  {activeKit.savingsBadge}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onAddComboToCart(activeKit)}
+                className="w-full py-3 rounded-full bg-[#4a6d52] hover:bg-[#3b5842] text-[#fbf9eb] text-xs sm:text-sm font-semibold tracking-wide transition-colors cursor-pointer shadow-xs"
               >
-                <div>
-                  <div className="relative aspect-[16/10] overflow-hidden bg-[#eae2da]">
-                    <img
-                      src={bundle.image}
-                      alt={bundle.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                    <span
-                      className={`absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide ${
-                        isForest
-                          ? 'bg-[#4a6d52] text-[#fbf9eb]'
-                          : 'bg-[#8d7c68] text-[#fbf9eb]'
-                      }`}
-                    >
-                      {bundle.savingsBadge}
-                    </span>
-                  </div>
+                Add Combo to Cart
+              </button>
+            </div>
+          </article>
 
-                  <div className="p-5 sm:p-6 space-y-2.5">
-                    <h3 className="font-editorial text-2xl text-[#1f2421] leading-snug">
-                      {bundle.title}
-                    </h3>
-                    <p className="text-xs font-medium text-[#4a6d52]">
-                      Includes: {bundle.includes}
-                    </p>
-                    <p className="text-xs text-[#525854] leading-relaxed">
-                      {bundle.description}
-                    </p>
-                  </div>
-                </div>
+          {/* Right Arrow */}
+          <button
+            type="button"
+            onClick={() => setActiveIdx(nextIdx)}
+            aria-label="Next combo kit"
+            className="w-10 h-10 rounded-full bg-white border border-[#eae2da] hover:border-[#4a6d52] text-[#1f2421] flex items-center justify-center shadow-xs transition-colors cursor-pointer shrink-0"
+          >
+            <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
+          </button>
 
-                <div className="px-5 sm:px-6 pb-6 pt-3 border-t border-[#1f2421]/10 flex items-center justify-between gap-3">
-                  <div>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-lg font-semibold text-[#1f2421]">₹{bundle.price}</span>
-                      <span className="text-xs text-[#8d7c68] line-through">₹{bundle.compareAtPrice}</span>
-                    </div>
-                    <p className="text-[11px] font-medium text-[#4a6d52]">
-                      You save ₹{bundle.savingsAmount}
-                    </p>
-                  </div>
+          {/* Right Flanking Preview */}
+          <button
+            type="button"
+            onClick={() => setActiveIdx(nextIdx)}
+            aria-label={`Select ${nextKit.title}`}
+            className="hidden md:block w-48 lg:w-64 rounded-2xl overflow-hidden bg-[#eae2da]/50 border border-[#eae2da] opacity-55 hover:opacity-80 scale-90 transition-all cursor-pointer shrink-0 text-left"
+          >
+            <img
+              src={nextKit.image}
+              alt={nextKit.title}
+              className="w-full aspect-[4/4.2] object-cover"
+            />
+            <div className="p-3">
+              <p className="text-xs font-semibold text-[#1f2421] truncate">{nextKit.title}</p>
+              <p className="text-[11px] text-[#4a6d52] font-semibold">₹{nextKit.price}</p>
+            </div>
+          </button>
+        </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onAddComboToCart(bundle)}
-                    className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-white text-xs font-medium transition-colors cursor-pointer shrink-0 ${
-                      isForest
-                        ? 'bg-[#4a6d52] hover:bg-[#3b5842]'
-                        : 'bg-[#8d7c68] hover:bg-[#736452]'
-                    }`}
-                  >
-                    <ShoppingBag className="w-3.5 h-3.5" />
-                    <span>Add Ritual</span>
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+        {/* Minimal Pagination Dots */}
+        <div className="flex items-center justify-center gap-2" aria-label="Combo kit pagination">
+          {COMBO_KITS.map((kit, idx) => (
+            <button
+              key={kit.id}
+              type="button"
+              onClick={() => setActiveIdx(idx)}
+              aria-label={`View ${kit.title}`}
+              className={`h-2 rounded-full transition-all cursor-pointer ${
+                idx === activeIdx ? 'w-6 bg-[#4a6d52]' : 'w-2 bg-[#8d7c68]/35'
+              }`}
+            />
+          ))}
         </div>
       </div>
     </section>
