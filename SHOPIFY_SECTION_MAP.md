@@ -6,7 +6,7 @@ This prototype is structured so every React component maps 1:1 to a modular Shop
 | Order | Prototype Component | Shopify OS 2.0 Target | Purpose & Schema Notes |
 |---|---|---|---|
 | Top | `src/sections/AnnouncementBar.jsx` | `sections/announcement-bar.liquid` | Slim `#4a6d52` trust ticker cycling 3 messages; tucks away on scroll |
-| Header | `src/sections/Header.jsx` | `sections/header.liquid` | Two-row white desktop header (Logo + Wide Search Bar + Login/Track/Cart utilities + Centered Category Nav + Mega-Shelf); Mobile 56px bar + lean drawer with live search, visual category tiles & expandable SKU menus |
+| Header | `src/sections/Header.jsx` + `src/sections/MobileNavMenu.jsx` | `sections/header.liquid` + `snippets/mobile-nav-drawer.liquid` | Two-row white desktop header (Logo + Wide Search Bar + Login/Track/Cart utilities + Centered Category Nav + Mega-Shelf); Mobile 56px sticky bar + dedicated full-height slide-over drawer with live search, visual category tiles & expandable SKU menus |
 | 1 | `src/sections/HeroBanner.jsx` | `sections/hero-slider.liquid` | Responsive pure-image Hero Banner with separate `desktop_image` & `mobile_image` `image_picker` + `redirect_url` block schema + interactive `HeroBannerSettingsModal` upload tester |
 | 2 | `src/sections/CollectionGrid.jsx` | `sections/collection-list.liquid` | 6 category cards (mobile horizontal carousel / 6-across desktop) + full-width `View all products →` bar |
 | 3 | `src/sections/HomeShowcaseGrids.jsx` (`BestsellersSection`) | `sections/featured-collection.liquid` | 4 Bestsellers cards (mobile horizontal carousel / 4-col desktop), single-SKU pricing |
