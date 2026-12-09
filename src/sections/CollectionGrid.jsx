@@ -18,7 +18,11 @@ export default function CollectionGrid({ onSelectCategory, onViewAllProducts }) 
   };
 
   return (
-    <section className="py-12 sm:py-16 bg-[#fbf9eb]" aria-labelledby="categories-heading">
+    <section
+      id="shop-categories"
+      className="py-12 sm:py-16 bg-[#fbf9eb]"
+      aria-labelledby="categories-heading"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
         <h2
           id="categories-heading"
@@ -27,14 +31,14 @@ export default function CollectionGrid({ onSelectCategory, onViewAllProducts }) 
           Shop By Categories
         </h2>
 
-        {/* 6 Category Cards: 2x3 Mobile | 6-Across Desktop */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+        {/* 6 Category Cards: Mobile Carousel | 6-Across Desktop */}
+        <div className="grid grid-flow-col auto-cols-[62%] sm:auto-cols-[34%] lg:grid-flow-row lg:grid-cols-6 gap-3 sm:gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory no-scrollbar rounded-2xl lg:rounded-none py-1 lg:py-0">
           {SHOP_CATEGORIES.map((cat) => (
             <button
               key={cat.id}
               type="button"
               onClick={() => handleCardClick(cat)}
-              className={`group relative aspect-[3/3.6] rounded-2xl overflow-hidden border border-[#eae2da] ${cat.bgTone} text-left cursor-pointer shadow-[0_4px_16px_rgba(31,36,33,0.04)]`}
+              className={`snap-start group relative aspect-[3/3.6] rounded-2xl overflow-hidden border border-[#eae2da] ${cat.bgTone} text-left cursor-pointer shadow-[0_4px_16px_rgba(31,36,33,0.04)]`}
             >
               <img
                 src={cat.image}

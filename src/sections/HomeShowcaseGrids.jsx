@@ -74,17 +74,18 @@ export function BestsellersSection({ onAddToCart, onOpenProduct }) {
           Bestsellers
         </h2>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+        <div className="grid grid-flow-col auto-cols-[68%] sm:auto-cols-[44%] lg:grid-flow-row lg:grid-cols-4 gap-3.5 sm:gap-5 overflow-x-auto lg:overflow-visible snap-x snap-mandatory no-scrollbar rounded-2xl lg:rounded-none py-1 lg:py-0">
           {items.map((product, idx) => (
-            <HomeProductCard
-              key={product.id}
-              product={product}
-              badgeText={idx % 2 === 0 ? 'COSMOS Organic' : 'Bestseller'}
-              badgeTone={idx % 2 === 0 ? 'brown' : 'forest'}
-              bgToneClass={idx % 2 === 0 ? 'bg-[#eae2da]/60' : 'bg-[#e4ebdb]/60'}
-              onAddToCart={onAddToCart}
-              onOpenProduct={onOpenProduct}
-            />
+            <div key={product.id} className="snap-start h-full [&>article]:h-full">
+              <HomeProductCard
+                product={product}
+                badgeText={product.isEcocertCertified ? 'COSMOS Organic' : 'Bestseller'}
+                badgeTone={product.isEcocertCertified ? 'brown' : 'forest'}
+                bgToneClass={idx % 2 === 0 ? 'bg-[#eae2da]/60' : 'bg-[#e4ebdb]/60'}
+                onAddToCart={onAddToCart}
+                onOpenProduct={onOpenProduct}
+              />
+            </div>
           ))}
         </div>
       </div>

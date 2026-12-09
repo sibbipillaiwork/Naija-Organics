@@ -100,6 +100,14 @@
   background: #8d7c68;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Judge.me Shopify App Block Theme Compatibility Tokens */
 :root {
   --jdgm-primary-color: #4a6d52;

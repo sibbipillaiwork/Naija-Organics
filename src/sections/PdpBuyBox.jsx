@@ -1,14 +1,14 @@
 import React from 'react';
-import { Star, Plus, Minus, Check, Leaf, ShieldCheck, Truck } from 'lucide-react';
+import { Star, Plus, Minus, Leaf, ShieldCheck, Truck } from 'lucide-react';
 import ActiveOffers from './ActiveOffers';
 
 /**
  * Shopify OS 2.0 Mapping: sections/main-product.liquid (Buy Box Block)
- * Redesigned luxury apothecary Buy Box:
+ * Original luxury apothecary Buy Box:
  * - Clean Title + 1-line benefit subtitle
  * - Clickable 4.8 ★ rating scroll-to-#reviews anchor
- * - Dynamic price + Pack/Size Pills
- * - Redesigned tactile Quantity + Add to Cart + Buy It Now card (Desktop >=1024px)
+ * - Dynamic price + 3-column Pack/Size Pills
+ * - Tactile Quantity + Add to Cart + Buy It Now card (Desktop >=1024px)
  * - Quantity selector + Active Offers accessible on all viewports;
  *   on mobile (<1024px) Add to Cart & Buy It Now stay pinned in MobileStickyAtc.
  */
@@ -38,11 +38,11 @@ export default function PdpBuyBox({
         </p>
       </div>
 
-      {/* Compact Social Proof Row (Clickable anchor to #reviews) */}
+      {/* Compact Social Proof Row */}
       <div className="flex flex-wrap items-center gap-3 pb-4 border-b border-[#eae2da]">
         <a
           href="#reviews"
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#eae2da] hover:border-[#4a6d52] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#fbf9eb] border border-[#eae2da] hover:border-[#4a6d52] transition-colors cursor-pointer"
         >
           <span className="inline-flex items-center gap-0.5">
             {Array.from({ length: 5 }).map((_, idx) => (
@@ -77,7 +77,7 @@ export default function PdpBuyBox({
           )}
         </div>
         <p className="text-[11.5px] text-[#525854]">
-          MRP inclusive of all taxes • {selectedVariant.stockNote}
+          MRP inclusive of all taxes
         </p>
       </div>
 
@@ -105,7 +105,7 @@ export default function PdpBuyBox({
                 className={`text-left px-2.5 py-2.5 sm:p-3 rounded-xl border transition-all cursor-pointer flex flex-col justify-between min-h-[76px] ${
                   active
                     ? 'bg-[#e4ebdb]/85 border-[#4a6d52] ring-1 ring-[#4a6d52]'
-                    : 'bg-white border-[#eae2da] hover:border-[#8d7c68]'
+                    : 'bg-[#fbf9eb]/75 border-[#eae2da] hover:border-[#8d7c68]'
                 }`}
               >
                 <div>
@@ -133,21 +133,21 @@ export default function PdpBuyBox({
         </div>
       </div>
 
-      {/* Redesigned Purchase Action Card */}
-      <div className="rounded-2xl bg-white border border-[#eae2da] p-3.5 sm:p-4 space-y-3 shadow-[0_6px_22px_rgba(31,36,33,0.03)]">
+      {/* Purchase Action Card */}
+      <div className="rounded-2xl bg-[#fbf9eb] border border-[#eae2da] p-3.5 sm:p-4 space-y-3 shadow-[0_6px_22px_rgba(31,36,33,0.03)]">
         {/* Sleek Capsule Quantity Selector Row */}
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8d7c68]">
             Quantity
           </span>
 
-          <div className="inline-flex items-center rounded-full bg-[#fbf9eb] border border-[#eae2da] p-1 gap-1">
+          <div className="inline-flex items-center rounded-full bg-white border border-[#eae2da] p-1 gap-1">
             <button
               type="button"
               disabled={qty <= 1}
               onClick={() => onChangeQty(Math.max(1, qty - 1))}
               aria-label="Decrease quantity"
-              className="w-8 h-8 rounded-full bg-white border border-[#eae2da]/70 hover:border-[#4a6d52] hover:bg-[#e4ebdb]/60 flex items-center justify-center text-[#1f2421] hover:text-[#4a6d52] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full bg-[#fbf9eb] border border-[#eae2da]/70 hover:border-[#4a6d52] hover:bg-[#e4ebdb]/60 flex items-center justify-center text-[#1f2421] hover:text-[#4a6d52] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
@@ -161,7 +161,7 @@ export default function PdpBuyBox({
               type="button"
               onClick={() => onChangeQty(qty + 1)}
               aria-label="Increase quantity"
-              className="w-8 h-8 rounded-full bg-white border border-[#eae2da]/70 hover:border-[#4a6d52] hover:bg-[#e4ebdb]/60 flex items-center justify-center text-[#1f2421] hover:text-[#4a6d52] transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full bg-[#fbf9eb] border border-[#eae2da]/70 hover:border-[#4a6d52] hover:bg-[#e4ebdb]/60 flex items-center justify-center text-[#1f2421] hover:text-[#4a6d52] transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -191,7 +191,9 @@ export default function PdpBuyBox({
         <div className="pt-2.5 border-t border-[#eae2da] grid grid-cols-3 gap-2 text-[10.5px] font-medium text-[#4a6d52]">
           <span className="inline-flex items-center justify-center gap-1 text-center">
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-            <span>COSMOS Certified</span>
+            <span>
+              {product.isEcocertCertified ? 'COSMOS Certified' : 'Sulphate Free'}
+            </span>
           </span>
           <span className="inline-flex items-center justify-center gap-1 text-center">
             <Leaf className="w-3.5 h-3.5 shrink-0" />
@@ -206,32 +208,6 @@ export default function PdpBuyBox({
 
       {/* Lean Active Offers Around Add to Cart */}
       <ActiveOffers />
-
-      {/* Compact Highlights Summary */}
-      <div className="rounded-2xl bg-[#e4ebdb]/55 border border-[#eae2da] p-4 space-y-2">
-        <p className="text-[11px] uppercase tracking-[0.14em] text-[#4a6d52] font-semibold flex items-center gap-1.5">
-          <Leaf className="w-3.5 h-3.5" />
-          <span>Why Skin Loves This Formula</span>
-        </p>
-        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#1f2421]">
-          <li className="flex items-center gap-2">
-            <Check className="w-3.5 h-3.5 text-[#4a6d52] shrink-0" />
-            <span>98.75% Natural Origin Ingredients</span>
-          </li>
-          <li className="flex items-center gap-2">
-            <Check className="w-3.5 h-3.5 text-[#4a6d52] shrink-0" />
-            <span>Zero Sulphates, Parabens & Silicones</span>
-          </li>
-          <li className="flex items-center gap-2">
-            <Check className="w-3.5 h-3.5 text-[#4a6d52] shrink-0" />
-            <span>Organic Aloe Juice & Green Tea Base</span>
-          </li>
-          <li className="flex items-center gap-2">
-            <Check className="w-3.5 h-3.5 text-[#4a6d52] shrink-0" />
-            <span>Small-Batch Crafted in Karnataka</span>
-          </li>
-        </ul>
-      </div>
     </div>
   );
 }

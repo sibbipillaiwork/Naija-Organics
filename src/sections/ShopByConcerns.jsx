@@ -26,18 +26,15 @@ export default function ShopByConcerns({
       aria-labelledby="concerns-heading"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
+        <div className="text-center max-w-2xl mx-auto">
           <h2 id="concerns-heading" className="font-editorial text-3xl sm:text-4xl text-[#1f2421]">
             Shop By Concerns
           </h2>
-          <p className="text-xs sm:text-sm text-[#525854]">
-            Targeted botanical rituals crafted with COSMOS Organic standards
-          </p>
         </div>
 
         {/* Interactive Concern Filter Pills */}
         <div
-          className="flex items-center lg:justify-center gap-2 overflow-x-auto pb-1 drawer-scroll -mx-4 px-4 sm:mx-0 sm:px-0"
+          className="flex items-center lg:justify-center gap-2 overflow-x-auto pb-1 no-scrollbar"
           role="tablist"
           aria-label="Filter rituals by concern"
         >
@@ -62,23 +59,19 @@ export default function ShopByConcerns({
           })}
         </div>
 
-        {/* Dynamic Botanical Routine Note */}
-        <p className="text-center text-xs sm:text-[13px] text-[#1f2421] bg-[#fbf9eb]/80 border border-[#eae2da] rounded-2xl px-4 py-3 max-w-2xl mx-auto leading-relaxed">
-          {activeConcern.routineNote}
-        </p>
-
-        {/* Filtered Product Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+        {/* Filtered Product Cards: Mobile Carousel | 4-Col Desktop */}
+        <div className="grid grid-flow-col auto-cols-[68%] sm:auto-cols-[44%] lg:grid-flow-row lg:grid-cols-4 gap-3.5 sm:gap-5 overflow-x-auto lg:overflow-visible snap-x snap-mandatory no-scrollbar rounded-2xl lg:rounded-none py-1 lg:py-0">
           {matchingProducts.map((product) => (
-            <HomeProductCard
-              key={product.id}
-              product={product}
-              badgeText={product.badge}
-              badgeTone={product.badge === 'Bestseller' ? 'forest' : 'brown'}
-              bgToneClass="bg-[#eae2da]/45"
-              onAddToCart={onAddToCart}
-              onOpenProduct={onOpenProduct}
-            />
+            <div key={product.id} className="snap-start h-full [&>article]:h-full">
+              <HomeProductCard
+                product={product}
+                badgeText={product.badge}
+                badgeTone={product.badge === 'Bestseller' ? 'forest' : 'brown'}
+                bgToneClass="bg-[#eae2da]/45"
+                onAddToCart={onAddToCart}
+                onOpenProduct={onOpenProduct}
+              />
+            </div>
           ))}
         </div>
       </div>

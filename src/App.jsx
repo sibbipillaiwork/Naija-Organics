@@ -1,41 +1,52 @@
 import React, { useState } from 'react';
 import AnnouncementBar from './sections/AnnouncementBar';
 import Header from './sections/Header';
-import HeroBanner from './sections/HeroBanner';
+import HeroBanner, { HeroBannerSettingsModal } from './sections/HeroBanner';
 import CollectionGrid from './sections/CollectionGrid';
-import { NewLaunchesSection, BestsellersSection } from './sections/HomeShowcaseGrids';
+import { BestsellersSection } from './sections/HomeShowcaseGrids';
 import ShopByConcerns from './sections/ShopByConcerns';
 import EcocertEditorial from './sections/EcocertEditorial';
 import VisibleResultsSlider from './sections/VisibleResultsSlider';
-import ShopByIngredients from './sections/ShopByIngredients';
-import RitualCombos from './sections/RitualCombos';
-import JournalSection from './sections/JournalSection';
 import ProductDetailPage from './sections/ProductDetailPage';
 import CartDrawer from './sections/CartDrawer';
 import Footer from './sections/Footer';
-import ProductDetailModal from './components/ProductDetailModal';
 import AllCatalogModal from './components/AllCatalogModal';
 import { AccountModal, PolicyModal } from './components/InfoModals';
-import { CONCERNS, INGREDIENTS_SHOWCASE, UPSELL_PRODUCT } from './data/storeData';
-import { OUDH_PDP_PRODUCT } from './data/pdpData';
+import {
+  CONCERNS,
+  HERO_SLIDES,
+  PRODUCTS,
+  UPSELL_PRODUCT,
+} from './data/storeData';
 
 /**
- * Shopify OS 2.0 Mapping: layout/theme.liquid + templates/index.json + templates/product.json
- * Renders the 11-section Naija ORGANICS homepage by default, with seamless switching
- * to the Oudh & Green Tea Organic Body Wash PDP.
+ * Shopify OS 2.0 Mapping: layout/theme.liquid + templates/product.json + templates/index.json
+ * Loads the high-converting mobile-first PDP for "Oudh & Green Tea Body Cleanser (200 ml) — ₹449"
+ * by default, with full switching across all 9 catalog SKUs and the Storefront Homepage.
  */
 export default function App() {
-  const [activeView, setActiveView] = useState('home'); // 'home' | 'pdp'
+  const [activeView, setActiveView] = useState('pdp'); // 'pdp' | 'home'
+  const [selectedPdpProduct, setSelectedPdpProduct] = useState(
+    PRODUCTS.find((p) => p.id === 'oudh-green-tea-body-cleanser') || PRODUCTS[2]
+  );
+
   const [cartItems, setCartItems] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
 
   const [selectedConcernId, setSelectedConcernId] = useState(CONCERNS[0].id);
-  const [selectedIngredientId, setSelectedIngredientId] = useState(INGREDIENTS_SHOWCASE[0].id);
   const [allCatalogOpen, setAllCatalogOpen] = useState(false);
 
-  const [activeProduct, setActiveProduct] = useState(null);
+  const [heroSlides, setHeroSlides] = useState(HERO_SLIDES);
+  const [heroSettingsOpen, setHeroSettingsOpen] = useState(false);
+
   const [activePolicyId, setActivePolicyId] = useState(null);
   const [accountOpen, setAccountOpen] = useState(false);
+
+  const handleUpdateHeroSlide = (slideId, patch) => {
+    setHeroSlides((prev) =>
+      prev.map((slide) => (slide.id === slideId ? { ...slide, ...patch } : slide))
+    );
+  };
 
   const upsertCartItem = (newItem) => {
     setCartItems((prev) => {
@@ -66,30 +77,6 @@ export default function App() {
       price: resolvedVariant.price,
       image: product.image,
       quantity,
-    });
-  };
-
-  const handleAddPdpVariant = (variant, quantity = 1) => {
-    upsertCartItem({
-      sku: variant.sku,
-      productId: OUDH_PDP_PRODUCT.id,
-      title: OUDH_PDP_PRODUCT.title,
-      variantLabel: variant.label,
-      price: variant.price,
-      image: OUDH_PDP_PRODUCT.image,
-      quantity,
-    });
-  };
-
-  const handleAddComboToCart = (combo) => {
-    upsertCartItem({
-      sku: combo.sku,
-      productId: combo.id,
-      title: combo.title,
-      variantLabel: combo.savingsBadge,
-      price: combo.price,
-      image: combo.image,
-      quantity: 1,
     });
   };
 
@@ -132,16 +119,12 @@ export default function App() {
   };
 
   const handleOpenProduct = (product) => {
-    if (product.id === OUDH_PDP_PRODUCT.id) {
-      setActiveView('pdp');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    setActiveProduct(product);
+    setSelectedPdpProduct(product);
+    setActiveView('pdp');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-  const cartSubtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#fbf9eb] text-[#1f2421] overflow-x-hidden">
@@ -156,7 +139,6 @@ export default function App() {
         onOpenPolicy={(id) => setActivePolicyId(id)}
         onOpenAccount={() => setAccountOpen(true)}
         onSelectConcern={(id) => setSelectedConcernId(id)}
-        onSelectIngredient={(id) => setSelectedIngredientId(id)}
         onGoHome={(anchor = '#top') => navigateToHome(anchor)}
       />
 
@@ -164,23 +146,21 @@ export default function App() {
       <div className="bg-[#eae2da]/50 border-b border-[#eae2da]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between text-[11px]">
           <span className="text-[#525854] truncate">
-            Shopify OS 2.0 •{' '}
+            Naija ORGANICS •{' '}
             <strong className="text-[#1f2421]">
-              {activeView === 'home' ? 'Storefront Home' : 'Oudh Body Wash PDP'}
+              {activeView === 'pdp' ? selectedPdpProduct.title : 'Storefront Home'}
             </strong>
           </span>
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => navigateToHome('#top')}
-              className={`px-2.5 py-0.5 rounded-full font-medium transition-colors cursor-pointer ${
-                activeView === 'home'
-                  ? 'bg-[#4a6d52] text-[#fbf9eb]'
-                  : 'text-[#1f2421] hover:bg-[#eae2da]'
-              }`}
-            >
-              Storefront Home
-            </button>
+            {activeView === 'home' && (
+              <button
+                type="button"
+                onClick={() => setHeroSettingsOpen(true)}
+                className="px-2.5 py-0.5 rounded-full font-medium bg-white border border-[#8d7c68]/30 text-[#4a6d52] hover:bg-[#e4ebdb] transition-colors cursor-pointer"
+              >
+                Hero Settings
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -193,80 +173,58 @@ export default function App() {
                   : 'text-[#1f2421] hover:bg-[#eae2da]'
               }`}
             >
-              Oudh Body Wash PDP
+              Product PDP
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToHome('#top')}
+              className={`px-2.5 py-0.5 rounded-full font-medium transition-colors cursor-pointer ${
+                activeView === 'home'
+                  ? 'bg-[#4a6d52] text-[#fbf9eb]'
+                  : 'text-[#1f2421] hover:bg-[#eae2da]'
+              }`}
+            >
+              Storefront Home
             </button>
           </div>
         </div>
       </div>
 
       <main className="flex-1">
-        {activeView === 'home' ? (
+        {activeView === 'pdp' ? (
+          <ProductDetailPage
+            catalogProduct={selectedPdpProduct}
+            onAddPdpVariant={handleAddToCart}
+            onBuyNowVariant={handleAddToCart}
+            onAddRelatedToCart={handleAddToCart}
+            onOpenRelatedProduct={handleOpenProduct}
+          />
+        ) : (
           <>
-            {/* Section 1: Hero Banner Slider */}
-            <HeroBanner />
-
-            {/* Section 2: Shop By Categories */}
-            <CollectionGrid
-              onViewAllProducts={() => setAllCatalogOpen(true)}
-            />
-
-            {/* Section 3: New Launches */}
-            <NewLaunchesSection
-              onAddToCart={handleAddToCart}
-              onOpenProduct={handleOpenProduct}
-            />
-
-            {/* Section 4: Bestsellers */}
+            <HeroBanner slides={heroSlides} />
+            <CollectionGrid onViewAllProducts={() => setAllCatalogOpen(true)} />
             <BestsellersSection
               onAddToCart={handleAddToCart}
               onOpenProduct={handleOpenProduct}
             />
-
-            {/* Section 5: Shop By Concerns */}
             <ShopByConcerns
               selectedConcernId={selectedConcernId}
               onSelectConcern={(id) => setSelectedConcernId(id)}
               onAddToCart={handleAddToCart}
               onOpenProduct={handleOpenProduct}
             />
-
-            {/* Section 6: ECOCERT COSMOS-Organic Certified */}
-            <EcocertEditorial
-              onExploreStandards={() => setActivePolicyId('ecocert-standards')}
-            />
-
-            {/* Section 7: Before & After Results Slider */}
             <VisibleResultsSlider
               onAddToCart={handleAddToCart}
               onOpenProduct={handleOpenProduct}
             />
-
-            {/* Section 8: Shop By Ingredients */}
-            <ShopByIngredients
-              selectedIngredientId={selectedIngredientId}
-              onSelectIngredient={(id) => setSelectedIngredientId(id)}
-              onAddToCart={handleAddToCart}
-              onOpenProduct={handleOpenProduct}
+            <EcocertEditorial
+              onExploreStandards={() => setActivePolicyId('ecocert-standards')}
             />
-
-            {/* Section 9: Kits & Combos (Center-Stage Spotlight Carousel) */}
-            <RitualCombos onAddComboToCart={handleAddComboToCart} />
-
-            {/* Section 10: From Our Journal */}
-            <JournalSection />
           </>
-        ) : (
-          <ProductDetailPage
-            onAddPdpVariant={handleAddPdpVariant}
-            onBuyNowVariant={handleAddPdpVariant}
-            onAddRelatedToCart={handleAddToCart}
-            onOpenRelatedProduct={handleOpenProduct}
-            cartSubtotal={cartSubtotal}
-          />
         )}
       </main>
 
-      {/* Section 11: Compact Mint Green Footer */}
+      {/* Compact Mint Green Footer */}
       <Footer
         onOpenPolicy={(id) => setActivePolicyId(id)}
         onJumpToAnchor={(anchor) => navigateToHome(anchor)}
@@ -292,14 +250,6 @@ export default function App() {
         onOpenProduct={handleOpenProduct}
       />
 
-      {/* Quick-View / PDP Modal for Secondary SKUs */}
-      <ProductDetailModal
-        key={activeProduct?.id || 'none'}
-        product={activeProduct}
-        onClose={() => setActiveProduct(null)}
-        onAddToCart={handleAddToCart}
-      />
-
       {/* Policy & ECOCERT Standards Modal */}
       <PolicyModal
         key={activePolicyId || 'none'}
@@ -312,6 +262,14 @@ export default function App() {
         key={accountOpen ? 'open' : 'closed'}
         isOpen={accountOpen}
         onClose={() => setAccountOpen(false)}
+      />
+
+      {/* Hero Banner Image & Redirect Settings Modal */}
+      <HeroBannerSettingsModal
+        isOpen={heroSettingsOpen}
+        onClose={() => setHeroSettingsOpen(false)}
+        slides={heroSlides}
+        onUpdateSlide={handleUpdateHeroSlide}
       />
     </div>
   );

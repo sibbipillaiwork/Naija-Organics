@@ -1,31 +1,42 @@
-import React, { useState } from 'react';
-import { OUDH_PDP_PRODUCT } from '../data/pdpData';
+import React, { useEffect, useState } from 'react';
+import { buildPdpProduct } from '../data/pdpData';
 import PdpGallery from './PdpGallery';
 import PdpBuyBox from './PdpBuyBox';
-import PdpCommittedToNature from './PdpCommittedToNature';
+import PdpWhySkinLoves from './PdpWhySkinLoves';
+import PdpCommittedToNature, { PDP_COMMITMENTS_SECTION_SETTINGS } from './PdpCommittedToNature';
+import PdpRitualDetails, { PDP_RITUAL_SECTION_SETTINGS } from './PdpRitualDetails';
 import PdpAccordions from './PdpAccordions';
-import PdpReviews from './PdpReviews';
 import PdpRelatedRoutine from './PdpRelatedRoutine';
 import MobileStickyAtc from './MobileStickyAtc';
 
 /**
  * Shopify OS 2.0 Mapping: templates/product.json
- * Conversion-optimised, mobile-first Product Detail Page for
- * "Oudh & Green Tea Organic Body Wash".
+ * High-converting, mobile-first D2C PDP built in exact 5-block order:
+ * 1. Above-the-Fold Gallery (55%) & Buy Box (45%)
+ * 2. "Why Skin Loves This" (4-col desktop / 2x2 mobile visual benefit grid)
+ * 3. "Committed to You & Nature" (High-contrast Forest Green banner)
+ * 4. "Ritual Details" (3-step visual how-to-use strip)
+ * 5. "Complete Your Ritual" (Pair With card row)
  */
 export default function ProductDetailPage({
+  catalogProduct,
   onAddPdpVariant,
   onBuyNowVariant,
   onAddRelatedToCart,
   onOpenRelatedProduct,
-  cartSubtotal = 0,
 }) {
-  const product = OUDH_PDP_PRODUCT;
+  const product = buildPdpProduct(catalogProduct);
   const [selectedVariant, setSelectedVariant] = useState(product.variants[0]);
   const [qty, setQty] = useState(1);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 
-  // Sync gallery slide when switching packs
+  useEffect(() => {
+    const nextProduct = buildPdpProduct(catalogProduct);
+    setSelectedVariant(nextProduct.variants[0]);
+    setQty(1);
+    setActiveSlideIndex(0);
+  }, [catalogProduct?.id]);
+
   const handleSelectVariant = (variant) => {
     setSelectedVariant(variant);
     if (typeof variant.imageIndex === 'number') {
@@ -34,55 +45,60 @@ export default function ProductDetailPage({
   };
 
   return (
-    <div className="bg-[#fbf9eb]">
-      {/* Main Above-the-Fold PDP Split (Mobile stacked: Gallery -> Buy Box; Desktop >=1024px: ~55% / 45%) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-12 sm:pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-start">
-          {/* Left (~55% -> 7/12 on lg) */}
-          <div className="lg:col-span-7">
-            <PdpGallery
-              product={product}
-              activeSlideIndex={activeSlideIndex}
-              onChangeSlide={setActiveSlideIndex}
-            />
-          </div>
+    <div className="bg-white">
+      {/* Block 1: Above-the-Fold Product Gallery (55%) & Buy Box (45%) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-9 pb-12 sm:pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.22fr_1fr] gap-7 lg:gap-12 items-start">
+          <PdpGallery
+            product={product}
+            activeSlideIndex={activeSlideIndex}
+            onChangeSlide={setActiveSlideIndex}
+          />
 
-          {/* Right (~45% -> 5/12 on lg) */}
-          <div className="lg:col-span-5">
-            <PdpBuyBox
-              product={product}
-              selectedVariant={selectedVariant}
-              onSelectVariant={handleSelectVariant}
-              qty={qty}
-              onChangeQty={setQty}
-              onAddToCart={onAddPdpVariant}
-              onBuyNow={onBuyNowVariant}
-              cartSubtotal={cartSubtotal}
-            />
-          </div>
+          <PdpBuyBox
+            product={product}
+            selectedVariant={selectedVariant}
+            onSelectVariant={handleSelectVariant}
+            qty={qty}
+            onChangeQty={setQty}
+            onAddToCart={(variant, count) => onAddPdpVariant(product, variant, count)}
+            onBuyNow={(variant, count) =>
+              (onBuyNowVariant || onAddPdpVariant)(product, variant, count)
+            }
+          />
         </div>
       </section>
 
-      {/* Below-the-Fold Conversion Architecture */}
-      <div className="space-y-14 sm:space-y-18">
-        <PdpCommittedToNature />
+      {/* Block 2: "Why Skin Loves This" (Vilvah & Nat Habit Visual Benefit Grid) */}
+      <PdpWhySkinLoves product={product} />
 
-        <PdpAccordions product={product} />
+      {/* Block 3: "Committed to You & Nature" (High-Contrast Forest Green Band) */}
+      <PdpCommittedToNature sectionSettings={PDP_COMMITMENTS_SECTION_SETTINGS} />
 
-        <PdpReviews product={product} />
+      {/* Block 4: "Ritual Details" (3-Step Visual How-To-Use Strip) */}
+      <PdpRitualDetails
+        product={product}
+        sectionSettings={PDP_RITUAL_SECTION_SETTINGS}
+      />
 
-        <PdpRelatedRoutine
-          onAddToCart={onAddRelatedToCart}
-          onOpenProduct={onOpenRelatedProduct}
-        />
-      </div>
+      {/* Product Guide Accordions (Description, Key Benefits, Why Choose Naija, How to Use) */}
+      <PdpAccordions product={product} />
 
-      {/* Always-Sticky Dual-Button Mobile Bottom Bar */}
+      {/* Block 5: Complete Your Ritual (Pair With) */}
+      <PdpRelatedRoutine
+        currentProductId={product.id}
+        onAddToCart={onAddRelatedToCart}
+        onOpenProduct={onOpenRelatedProduct}
+      />
+
+      {/* Sticky Mobile Bottom Bar */}
       <MobileStickyAtc
         selectedVariant={selectedVariant}
         qty={qty}
-        onAddToCart={onAddPdpVariant}
-        onBuyNow={onBuyNowVariant}
+        onAddToCart={(variant, count) => onAddPdpVariant(product, variant, count)}
+        onBuyNow={(variant, count) =>
+          (onBuyNowVariant || onAddPdpVariant)(product, variant, count)
+        }
       />
     </div>
   );

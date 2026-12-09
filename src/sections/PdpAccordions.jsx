@@ -13,18 +13,17 @@ export default function PdpAccordions({ product }) {
   const [openId, setOpenId] = useState('description');
 
   return (
-    <section id="details" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="details-heading">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        <div className="lg:col-span-4 space-y-3">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[#8d7c68] font-semibold">
-            Product Guide
-          </p>
+    <section
+      id="details"
+      className="bg-[#fbf9eb] border-t border-[#eae2da]/70 py-12 sm:py-16"
+      aria-labelledby="details-heading"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="lg:col-span-4">
           <h2 id="details-heading" className="font-editorial text-3xl sm:text-4xl text-[#1f2421]">
             Ritual Details
           </h2>
-          <p className="text-xs sm:text-sm text-[#525854] leading-relaxed">
-            Everything you need to know about our Oudh & Green Tea Organic Body Wash—benefits, ethos, and daily ritual steps.
-          </p>
         </div>
 
         <div className="lg:col-span-8 rounded-3xl bg-white border border-[#eae2da] divide-y divide-[#eae2da] px-5 sm:px-7">
@@ -36,7 +35,7 @@ export default function PdpAccordions({ product }) {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenId(isOpen ? null : item.id)}
-                  className="w-full flex items-center justify-between gap-4 text-left cursor-pointer py-1 group"
+                  className="w-full flex items-center justify-between gap-4 text-left cursor-pointer py-1 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a6d52] focus-visible:ring-offset-2 group"
                 >
                   <div>
                     <h3 className="font-editorial text-xl sm:text-2xl text-[#1f2421] group-hover:text-[#4a6d52] transition-colors">
@@ -99,6 +98,7 @@ export default function PdpAccordions({ product }) {
             );
           })}
         </div>
+      </div>
       </div>
     </section>
   );

@@ -41,14 +41,14 @@ export default function ActiveOffers() {
         Active Offers
       </h2>
 
-      <div className="grid grid-flow-col auto-cols-[76%] sm:auto-cols-[54%] gap-2.5 overflow-x-auto pb-1 drawer-scroll">
+      <div className="grid grid-flow-col auto-cols-[76%] sm:auto-cols-[54%] gap-2.5 overflow-x-auto pb-1 no-scrollbar">
         {ACTIVE_OFFERS.map((offer) => {
           const isCopied = copiedId === offer.id;
 
           return (
             <div
               key={offer.id}
-              className="rounded-xl bg-white border border-[#eae2da] px-3 py-2.5 flex flex-col justify-between gap-2"
+              className="rounded-xl bg-[#fbf9eb] border border-[#eae2da] px-3 py-2.5 flex flex-col justify-between gap-2"
             >
               <div>
                 <p className="text-[12.5px] font-semibold text-[#4a6d52] leading-tight">

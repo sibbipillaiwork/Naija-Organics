@@ -4,16 +4,14 @@ import { PRODUCTS, VISIBLE_RESULTS_MILESTONES } from '../data/storeData';
 
 /**
  * Section 7: Before & After Results Slider ("Visible Botanical Results")
- * Interactive milestone tabs + draggable/touch-friendly split comparison
- * + floating featured Naija Organics SKU card with quick "+ Add" action.
+ * Draggable/touch-friendly split comparison + floating featured Naija Organics SKU card.
  */
 export default function VisibleResultsSlider({ onAddToCart, onOpenProduct }) {
-  const [milestoneIdx, setMilestoneIdx] = useState(0);
   const [sliderPos, setSliderPos] = useState(52);
   const [dragging, setDragging] = useState(false);
   const stageRef = useRef(null);
 
-  const milestone = VISIBLE_RESULTS_MILESTONES[milestoneIdx];
+  const milestone = VISIBLE_RESULTS_MILESTONES[0];
   const featuredProduct = PRODUCTS.find((p) => p.id === milestone.featuredProductId) || PRODUCTS[0];
 
   const updatePosition = (clientX) => {
@@ -26,6 +24,7 @@ export default function VisibleResultsSlider({ onAddToCart, onOpenProduct }) {
 
   return (
     <section
+      id="visible-results"
       className="py-14 sm:py-18 bg-[#fbf9eb]"
       aria-labelledby="visible-results-heading"
     >
@@ -35,38 +34,8 @@ export default function VisibleResultsSlider({ onAddToCart, onOpenProduct }) {
             Visible Botanical Results
           </h2>
           <p className="text-xs sm:text-sm text-[#525854]">
-            Drag the comparison handle to explore skin & hair transformation across milestones
+            Drag the comparison handle to explore visible botanical transformation
           </p>
-        </div>
-
-        {/* Interactive Milestone Tabs */}
-        <div
-          className="flex items-center justify-center gap-2 flex-wrap"
-          role="tablist"
-          aria-label="Results timeline milestones"
-        >
-          {VISIBLE_RESULTS_MILESTONES.map((item, idx) => {
-            const active = idx === milestoneIdx;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  setMilestoneIdx(idx);
-                  setSliderPos(52);
-                }}
-                className={`px-4 py-2 rounded-full text-[11px] sm:text-xs font-semibold tracking-wider transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#4a6d52] text-[#fbf9eb]'
-                    : 'bg-[#eae2da]/60 text-[#1f2421] hover:bg-[#eae2da]'
-                }`}
-              >
-                {item.tabLabel}
-              </button>
-            );
-          })}
         </div>
 
         {/* Split Comparison Stage */}
@@ -172,17 +141,6 @@ export default function VisibleResultsSlider({ onAddToCart, onOpenProduct }) {
               <span>Add</span>
             </button>
           </div>
-        </div>
-
-        {/* Milestone Progress Note */}
-        <div className="rounded-2xl bg-[#e4ebdb]/65 border border-[#eae2da] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 className="font-editorial text-xl text-[#1f2421]">{milestone.headline}</h3>
-            <p className="text-xs text-[#525854] mt-0.5">{milestone.summary}</p>
-          </div>
-          <span className="text-xs font-semibold text-[#4a6d52] shrink-0">
-            {milestone.stat}
-          </span>
         </div>
       </div>
     </section>

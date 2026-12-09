@@ -35,10 +35,10 @@ export default function AllCatalogModal({ isOpen, onClose, onAddToCart, onOpenPr
         <div className="px-5 sm:px-7 py-4 bg-white border-b border-[#eae2da] flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-editorial text-2xl sm:text-3xl text-[#1f2421]">
-              All Certified Organic Products
+              All Naija Organics Products
             </h2>
             <p className="text-xs text-[#525854]">
-              9 small-batch ECOCERT COSMOS formulations crafted in Karnataka
+              9 small-batch botanical formulations crafted in Karnataka
             </p>
           </div>
           <button

@@ -1,11 +1,11 @@
 import React, { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ZoomIn, X, Check, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ZoomIn, X, Check, ShieldCheck, Leaf } from 'lucide-react';
 import { EcocertSeal } from '../components/BrandAssets';
 
 /**
- * Shopify OS 2.0 Mapping: snippets/product-media-gallery.liquid
- * Mobile-first swipeable carousel (4:5 / 1:1) + Desktop sticky vertical/thumbnail gallery
- * Includes Zoom Lightbox & crisp ECOCERT COSMOS Organic certification slide.
+ * Block 1 Left: Product Media Gallery (55% Desktop / Top Fold Mobile)
+ * Clean 4:5 frame on #e4ebdb / #eae2da with subtle ECOCERT COSMOS-Organic corner mark,
+ * thumbnail strip, swipe support, and zoom lightbox.
  */
 export default function PdpGallery({ product, activeSlideIndex, onChangeSlide }) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -36,9 +36,9 @@ export default function PdpGallery({ product, activeSlideIndex, onChangeSlide })
   };
 
   return (
-    <div className="lg:sticky lg:top-[96px]">
-      <div className="flex flex-col-reverse md:flex-row gap-3.5">
-        {/* Desktop & Tablet Vertical Thumbnails */}
+    <div className="lg:sticky lg:top-[88px]">
+      <div className="flex flex-col-reverse md:flex-row gap-3">
+        {/* Thumbnail Strip */}
         <div
           className="flex md:flex-col gap-2.5 overflow-x-auto md:overflow-visible pb-1 md:pb-0 md:w-[76px] shrink-0"
           role="tablist"
@@ -57,7 +57,7 @@ export default function PdpGallery({ product, activeSlideIndex, onChangeSlide })
                 className={`relative w-16 h-16 md:w-[76px] md:h-[88px] rounded-xl overflow-hidden border transition-all cursor-pointer shrink-0 ${
                   active
                     ? 'border-[#4a6d52] ring-2 ring-[#4a6d52]/25'
-                    : 'border-[#eae2da] opacity-75 hover:opacity-100'
+                    : 'border-[#8d7c68]/30 opacity-80 hover:opacity-100'
                 }`}
               >
                 {slide.type === 'certCard' ? (
@@ -79,12 +79,12 @@ export default function PdpGallery({ product, activeSlideIndex, onChangeSlide })
           })}
         </div>
 
-        {/* Main Viewport */}
+        {/* Main Image Viewport (4:5) */}
         <div className="flex-1">
           <div
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
-            className="relative aspect-[4/4.2] sm:aspect-[4/4.3] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#eae2da]/45 border border-[#eae2da] shadow-[0_14px_40px_rgba(31,36,33,0.06)] select-none"
+            className="relative aspect-[4/4.6] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#e4ebdb]/60 border border-[#8d7c68]/30 shadow-[0_14px_40px_rgba(31,36,33,0.06)] select-none"
           >
             {activeSlide.type === 'certCard' ? (
               <div className="w-full h-full bg-gradient-to-br from-[#fbf9eb] via-[#e4ebdb] to-[#eae2da] p-6 sm:p-10 flex flex-col justify-between">
@@ -94,14 +94,14 @@ export default function PdpGallery({ product, activeSlideIndex, onChangeSlide })
                       Certified Purity
                     </span>
                     <h3 className="font-editorial text-2xl sm:text-3xl text-[#1f2421] mt-3 leading-tight">
-                      ECOCERT COSMOS Organic Standard
+                      ECOCERT COSMOS-Organic Standard
                     </h3>
                   </div>
                   <EcocertSeal className="w-16 h-16 sm:w-20 sm:h-20 shrink-0" tone="forest" />
                 </div>
 
                 <div className="grid grid-cols-3 gap-2.5 sm:gap-3 my-4">
-                  <div className="rounded-2xl bg-white/90 border border-[#eae2da] p-3 sm:p-4 text-center">
+                  <div className="rounded-2xl bg-white border border-[#8d7c68]/25 p-3 sm:p-4 text-center">
                     <p className="font-editorial text-2xl sm:text-3xl text-[#4a6d52]">
                       {product.organicStats.totalOrganic}
                     </p>
@@ -109,7 +109,7 @@ export default function PdpGallery({ product, activeSlideIndex, onChangeSlide })
                       Total Organic Farming
                     </p>
                   </div>
-                  <div className="rounded-2xl bg-white/90 border border-[#eae2da] p-3 sm:p-4 text-center">
+                  <div className="rounded-2xl bg-white border border-[#8d7c68]/25 p-3 sm:p-4 text-center">
                     <p className="font-editorial text-2xl sm:text-3xl text-[#4a6d52]">
                       {product.organicStats.plantOrganic}
                     </p>
@@ -117,7 +117,7 @@ export default function PdpGallery({ product, activeSlideIndex, onChangeSlide })
                       Organic Plant Origin
                     </p>
                   </div>
-                  <div className="rounded-2xl bg-white/90 border border-[#eae2da] p-3 sm:p-4 text-center">
+                  <div className="rounded-2xl bg-white border border-[#8d7c68]/25 p-3 sm:p-4 text-center">
                     <p className="font-editorial text-2xl sm:text-3xl text-[#4a6d52]">
                       {product.organicStats.naturalOrigin}
                     </p>
@@ -127,7 +127,7 @@ export default function PdpGallery({ product, activeSlideIndex, onChangeSlide })
                   </div>
                 </div>
 
-                <ul className="space-y-2 text-xs text-[#1f2421] bg-white/80 rounded-2xl p-4 border border-[#eae2da]">
+                <ul className="space-y-2 text-xs text-[#1f2421] bg-white rounded-2xl p-4 border border-[#8d7c68]/25">
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-[#4a6d52] shrink-0" />
                     <span>Zero Sulphates (SLS/SLES), Parabens, or Silicones</span>
@@ -138,7 +138,7 @@ export default function PdpGallery({ product, activeSlideIndex, onChangeSlide })
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-[#4a6d52] shrink-0" />
-                    <span>Crafted in Ankola, Karnataka • Mfg Lic. AUS-725</span>
+                    <span>Small-Batch Crafted in Ankola, Karnataka</span>
                   </li>
                 </ul>
               </div>
@@ -150,34 +150,36 @@ export default function PdpGallery({ product, activeSlideIndex, onChangeSlide })
                   className="w-full h-full object-cover object-center transition-opacity duration-300"
                 />
 
-                {/* Subtle Corner ECOCERT COSMOS Organic Trust Pill (Never Blocking Bottle) */}
-                <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fbf9eb]/92 backdrop-blur-xs border border-[#eae2da] shadow-xs">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#4a6d52]" />
-                  <span className="text-[10px] font-semibold tracking-wide text-[#4a6d52] uppercase">
-                    ECOCERT COSMOS Organic
-                  </span>
-                </div>
+                {/* Top-Left Certification / Botanical Corner Mark */}
+                {product.isEcocertCertified ? (
+                  <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fbf9eb]/92 backdrop-blur-xs border border-[#8d7c68]/25 shadow-xs">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#4a6d52]" />
+                    <span className="text-[10px] font-semibold tracking-wide text-[#4a6d52] uppercase">
+                      ECOCERT COSMOS-Organic
+                    </span>
+                  </div>
+                ) : (
+                  <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fbf9eb]/92 backdrop-blur-xs border border-[#8d7c68]/25 shadow-xs">
+                    <Leaf className="w-3.5 h-3.5 text-[#4a6d52]" />
+                    <span className="text-[10px] font-semibold tracking-wide text-[#4a6d52] uppercase">
+                      {product.badge || 'Small-Batch Botanical'}
+                    </span>
+                  </div>
+                )}
 
-                {/* Zoom / Lightbox Trigger */}
+                {/* Zoom Trigger */}
                 <button
                   type="button"
                   onClick={() => setLightboxOpen(true)}
                   aria-label="Zoom product image"
-                  className="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#fbf9eb]/92 hover:bg-white text-[#1f2421] border border-[#eae2da] flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+                  className="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#fbf9eb]/92 hover:bg-white text-[#1f2421] border border-[#8d7c68]/25 flex items-center justify-center shadow-xs transition-colors cursor-pointer"
                 >
                   <ZoomIn className="w-4 h-4" />
                 </button>
-
-                {/* Back-of-Pack / Caption Strip */}
-                {activeSlide.caption && (
-                  <div className="absolute bottom-3 left-3 right-14 sm:right-auto sm:max-w-sm bg-[#1f2421]/78 backdrop-blur-xs text-[#fbf9eb] px-3.5 py-2 rounded-xl text-[11px] leading-snug">
-                    {activeSlide.caption}
-                  </div>
-                )}
               </>
             )}
 
-            {/* Carousel Prev/Next Controls */}
+            {/* Carousel Controls */}
             <button
               type="button"
               onClick={handlePrev}
@@ -194,21 +196,6 @@ export default function PdpGallery({ product, activeSlideIndex, onChangeSlide })
             >
               <ChevronRight className="w-4 h-4" />
             </button>
-          </div>
-
-          {/* Mobile Dot Indicators */}
-          <div className="flex md:hidden items-center justify-center gap-2 mt-3" aria-label="Slide indicators">
-            {slides.map((slide, idx) => (
-              <button
-                key={slide.id}
-                type="button"
-                onClick={() => onChangeSlide(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
-                className={`h-2 rounded-full transition-all cursor-pointer ${
-                  idx === activeSlideIndex ? 'w-6 bg-[#4a6d52]' : 'w-2 bg-[#8d7c68]/40'
-                }`}
-              />
-            ))}
           </div>
         </div>
       </div>
