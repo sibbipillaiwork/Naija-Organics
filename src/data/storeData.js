@@ -644,3 +644,112 @@ export const POLICY_PAGES = {
     ],
   },
 };
+
+export const HOME_TESTIMONIALS = [
+  {
+    id: 'test-ananya',
+    name: 'Ananya R.',
+    city: 'Bengaluru',
+    rating: 5,
+    productId: 'oudh-green-tea-body-cleanser',
+    skuLabel: 'Oudh & Green Tea Body Cleanser',
+    trustNote: 'ECOCERT COSMOS Audited',
+    quote:
+      'Finally a cleanser with a grounded, real woody oudh aroma that cleans gently without leaving dry tightness after morning showers.',
+  },
+  {
+    id: 'test-rohan',
+    name: 'Rohan M.',
+    city: 'Mumbai',
+    rating: 5,
+    productId: 'saffron-lemon-face-cleanser',
+    skuLabel: 'Saffron & Lemon Face Cleanser',
+    trustNote: 'ECOCERT COSMOS Audited',
+    quote:
+      'In coastal humidity my skin used to feel greasy by noon. Two weeks with the Saffron & Lemon wash kept it balanced and noticeably brighter.',
+  },
+  {
+    id: 'test-meera',
+    name: 'Meera K.',
+    city: 'Hyderabad',
+    rating: 5,
+    productId: 'amla-mulethi-hair-conditioner',
+    skuLabel: 'Amla & Mulethi Hair Conditioner',
+    trustNote: 'ECOCERT COSMOS Audited',
+    quote:
+      'Zero heavy silicone buildup. Leaves waves soft, detangled, and shiny even in hard water without weighing down fine strands.',
+  },
+];
+
+export const VIDEO_REELS = [
+  {
+    id: 'reel-oudh-shower',
+    handle: '@ananya.botanicals',
+    duration: '0:28',
+    title: 'Calming Evening Oudh Shower',
+    caption: 'Swapping harsh sulphate gels for creamy coco-glucoside lather + real agarwood notes.',
+    productId: 'oudh-green-tea-body-cleanser',
+    posterImage: '/images/ritual-step-apply.jpg',
+    steps: ['Dampen loofah with warm water', 'Massage gentle oudh & green tea lather', 'Lock moisture on damp skin'],
+  },
+  {
+    id: 'reel-saffron-glow',
+    handle: '@tanya.skindiary',
+    duration: '0:34',
+    title: '60-Second Morning Brightening Cleanse',
+    caption: 'My daily AM Saffron & Lemon face wash routine—zero stripped barrier.',
+    productId: 'saffron-lemon-face-cleanser',
+    posterImage: '/images/results-after-skin.jpg',
+    steps: ['Wet face with cool water', 'Lather Saffron & Alpha-Arbutin wash', 'Rinse clean for matte radiance'],
+  },
+  {
+    id: 'reel-hibiscus-washday',
+    handle: '@arjun.hairrituals',
+    duration: '0:42',
+    title: 'Sulphate-Free Wash Day Prep',
+    caption: 'Letting Hibiscus & Brahmi rest 2 minutes on the scalp changed my frizz game.',
+    productId: 'hibiscus-brahmi-hair-cleanser',
+    posterImage: '/images/hero-hair-ritual.jpg',
+    steps: ['Massage gentle wash into wet scalp', 'Pause 2 minutes for rice proteins', 'Rinse clean for airy volume'],
+  },
+  {
+    id: 'reel-soap-bar',
+    handle: '@kavya.slowliving',
+    duration: '0:24',
+    title: 'Why I Switched to Cold-Processed Soaps',
+    caption: 'Virgin olive oil + natural glycerin means creamy lather that feels gentle on dry skin.',
+    productId: 'rose-handmade-soap',
+    posterImage: '/images/prod-rose-soap.jpg',
+    steps: ['Work Damask Rose bar between palms', 'Smooth lather evenly over skin', 'Pat dry with soft cotton towel'],
+  },
+];
+
+export const BRAND_STORY_MILESTONES = [
+  {
+    id: 'story-soil',
+    step: '01',
+    tag: 'Karnataka Origins',
+    title: 'Rooted in Pure Botanical Soil',
+    body: 'Born in Ankola along the lush foothills of the Western Ghats, Naija ("authentic" in Sanskrit) sources cold-pressed plant oils, leaves, and floral distillates close to our formulation studio.',
+    image: '/images/hero-botanical.jpg',
+    caption: 'Western Ghats harvest • Ankola, Karnataka',
+  },
+  {
+    id: 'story-batch',
+    step: '02',
+    tag: 'Small-Batch Precision',
+    title: 'Unhurried Craft Without Shortcuts',
+    body: 'Every cleanser, lotion, and soap bar is poured in small batches—never diluted with petrochemicals, SLS/SLES sulphates, silicones, or synthetic perfumes.',
+    image: '/images/ecocert-editorial.jpg',
+    caption: 'Cold-pressed botanical lipids & plant humectants',
+  },
+  {
+    id: 'story-cosmos',
+    step: '03',
+    tag: 'Verified Integrity',
+    title: 'Independently Audited Standards',
+    body: 'From 100% vegan and cruelty-free formulas across the range to ECOCERT COSMOS-Organic audited cleansers and conditioners, every ingredient on our label is transparent.',
+    image: '/images/prod-oudh-hero.jpg',
+    caption: 'Small-batch amber apothecary bottling',
+  },
+];

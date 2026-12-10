@@ -7,6 +7,9 @@ import { BestsellersSection } from './sections/HomeShowcaseGrids';
 import ShopByConcerns from './sections/ShopByConcerns';
 import EcocertEditorial from './sections/EcocertEditorial';
 import VisibleResultsSlider from './sections/VisibleResultsSlider';
+import TestimonialsSection from './sections/TestimonialsSection';
+import VideoCommerceSection from './sections/VideoCommerceSection';
+import BrandStorySection from './sections/BrandStorySection';
 import ProductDetailPage from './sections/ProductDetailPage';
 import CartDrawer from './sections/CartDrawer';
 import Footer from './sections/Footer';
@@ -127,7 +130,7 @@ export default function App() {
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fbf9eb] text-[#1f2421] overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-[#fbf9eb] text-[#1f2421] overflow-x-clip">
       {/* Top Announcement Bar */}
       <AnnouncementBar />
 
@@ -219,6 +222,14 @@ export default function App() {
             />
             <EcocertEditorial
               onExploreStandards={() => setActivePolicyId('ecocert-standards')}
+            />
+            <TestimonialsSection onOpenProduct={handleOpenProduct} />
+            <VideoCommerceSection
+              onAddToCart={handleAddToCart}
+              onOpenProduct={handleOpenProduct}
+            />
+            <BrandStorySection
+              onExploreStory={() => setActivePolicyId('about-us')}
             />
           </>
         )}
