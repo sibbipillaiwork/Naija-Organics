@@ -1,22 +1,62 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 /**
  * Shopify OS 2.0 Mapping: snippets/sticky-add-to-cart.liquid
- * Sticky mobile (<1024px) bar combining:
- * - Top: Auto-applied Free Shipping Above ₹499 pill (#dbb489 brand accent)
- * - Bottom: Live price + smaller outlined "Add to Cart" + prominent filled "Buy It Now"
+ * Sticky mobile (<1024px) bar that smoothly reveals ONLY after the user scrolls
+ * past the inline Add to Cart & Buy It Now buttons in PdpBuyBox.
  */
 export default function MobileStickyAtc({
   selectedVariant,
   qty,
+  targetRef,
+  productId,
   onAddToCart,
   onBuyNow,
 }) {
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const evaluateVisibility = () => {
+      const el = targetRef?.current;
+      if (!el) {
+        setIsVisible(false);
+        return;
+      }
+      const rect = el.getBoundingClientRect();
+      // Reveal once the inline Add to Cart button row scrolls past the sticky mobile bar (~56px)
+      setIsVisible(rect.bottom <= 56);
+    };
+
+    evaluateVisibility();
+
+    window.addEventListener('scroll', evaluateVisibility, { passive: true });
+    window.addEventListener('resize', evaluateVisibility, { passive: true });
+
+    let observer;
+    if (typeof IntersectionObserver !== 'undefined' && targetRef?.current) {
+      observer = new IntersectionObserver(evaluateVisibility, {
+        threshold: [0, 1],
+      });
+      observer.observe(targetRef.current);
+    }
+
+    return () => {
+      window.removeEventListener('scroll', evaluateVisibility);
+      window.removeEventListener('resize', evaluateVisibility);
+      observer?.disconnect();
+    };
+  }, [targetRef, productId]);
+
   const lineTotal = selectedVariant.price * qty;
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-[#fbf9eb]/95 backdrop-blur-md border-t border-[#eae2da] shadow-[0_-8px_24px_rgba(31,36,33,0.10)] px-3.5 pt-2 pb-2.5"
+      aria-hidden={!isVisible}
+      className={`fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-[#fbf9eb]/95 backdrop-blur-md border-t border-[#eae2da] shadow-[0_-8px_24px_rgba(31,36,33,0.10)] px-3.5 pt-2 pb-2.5 transition-all duration-300 ease-out motion-reduce:transition-none ${
+        isVisible
+          ? 'translate-y-0 opacity-100 pointer-events-auto'
+          : 'translate-y-full opacity-0 pointer-events-none'
+      }`}
       role="region"
       aria-label="Quick purchase actions"
     >
@@ -55,6 +95,7 @@ export default function MobileStickyAtc({
           {/* Smaller Outlined Add to Cart */}
           <button
             type="button"
+            tabIndex={isVisible ? 0 : -1}
             onClick={() => onAddToCart(selectedVariant, qty)}
             className="min-h-[44px] px-3.5 py-2.5 rounded-xl border-[1.5px] border-[#4a6d52] bg-white active:bg-[#e4ebdb] text-[#4a6d52] text-xs font-semibold tracking-wide flex items-center justify-center shrink-0 cursor-pointer transition-colors"
           >
@@ -64,6 +105,7 @@ export default function MobileStickyAtc({
           {/* Prominent Filled Buy It Now */}
           <button
             type="button"
+            tabIndex={isVisible ? 0 : -1}
             onClick={() => onBuyNow(selectedVariant, qty)}
             className="btn-shimmer flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#4a6d52] active:bg-[#3b5842] text-[#fbf9eb] text-[13px] font-semibold tracking-wide flex items-center justify-center cursor-pointer shadow-sm transition-colors"
           >

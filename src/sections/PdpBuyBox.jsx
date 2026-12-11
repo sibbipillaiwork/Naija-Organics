@@ -18,6 +18,7 @@ export default function PdpBuyBox({
   onSelectVariant,
   qty,
   onChangeQty,
+  inlineAtcRef,
   onAddToCart,
   onBuyNow,
 }) {
@@ -168,12 +169,12 @@ export default function PdpBuyBox({
           </div>
         </div>
 
-        {/* Desktop Inline Action Buttons (Mobile uses sticky bottom bar so zero duplicate buttons) */}
-        <div className="hidden lg:grid grid-cols-2 gap-2.5 pt-0.5">
+        {/* Inline Action Buttons (Shown on Mobile & Desktop) */}
+        <div ref={inlineAtcRef} className="grid grid-cols-2 gap-2.5 pt-0.5">
           <button
             type="button"
             onClick={() => onAddToCart(selectedVariant, qty)}
-            className="btn-shimmer min-h-[48px] px-4 py-3 rounded-xl bg-[#4a6d52] hover:bg-[#3b5842] text-[#fbf9eb] text-sm font-semibold tracking-wide flex items-center justify-center transition-colors cursor-pointer shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a6d52]"
+            className="btn-shimmer min-h-[46px] sm:min-h-[48px] px-3 sm:px-4 py-3 rounded-xl bg-[#4a6d52] hover:bg-[#3b5842] text-[#fbf9eb] text-[13px] sm:text-sm font-semibold tracking-wide flex items-center justify-center transition-colors cursor-pointer shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a6d52]"
           >
             <span>Add to Cart</span>
           </button>
@@ -181,7 +182,7 @@ export default function PdpBuyBox({
           <button
             type="button"
             onClick={() => onBuyNow(selectedVariant, qty)}
-            className="min-h-[48px] px-4 py-3 rounded-xl border-[1.5px] border-[#4a6d52] bg-[#fbf9eb] hover:bg-[#e4ebdb]/75 text-[#4a6d52] text-sm font-semibold tracking-wide flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a6d52]"
+            className="min-h-[46px] sm:min-h-[48px] px-3 sm:px-4 py-3 rounded-xl border-[1.5px] border-[#4a6d52] bg-[#fbf9eb] hover:bg-[#e4ebdb]/75 text-[#4a6d52] text-[13px] sm:text-sm font-semibold tracking-wide flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a6d52]"
           >
             <span>Buy It Now</span>
           </button>

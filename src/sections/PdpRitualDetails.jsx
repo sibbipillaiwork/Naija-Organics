@@ -1,96 +1,112 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 /**
- * Shopify OS 2.0 Section Settings (`sections/product-ritual-steps.liquid` -> {% schema %})
- * Toggle `mobileAutoScroll` from `templates/product.json` (ProductDetailPage) or Theme Editor.
+ * Shopify OS 2.0 Section Settings (`sections/product-how-its-made.liquid` -> {% schema %})
+ * Pure image-only ingredient showcasing carousel — zero bottom text, captions, or dot bubbles.
  */
 export const PDP_RITUAL_SECTION_SETTINGS = {
-  heading: 'How to Use',
-  mobileAutoScroll: true,
-  mobileAutoScrollIntervalMs: 3200,
+  heading: 'How It’s Made',
+  autoScroll: true,
+  autoScrollIntervalMs: 3600,
 };
 
 export const PDP_RITUAL_LIQUID_SCHEMA = {
-  name: 'How to Use',
+  name: 'How It’s Made',
+  max_blocks: 5,
   settings: [
     {
       type: 'text',
       id: 'heading',
       label: 'Section heading',
-      default: 'How to Use',
+      default: 'How It’s Made',
     },
     {
       type: 'checkbox',
-      id: 'mobile_auto_scroll',
-      label: 'Auto-scroll steps on mobile',
+      id: 'auto_scroll',
+      label: 'Auto-rotate ingredient carousel',
       default: true,
     },
     {
       type: 'range',
-      id: 'mobile_auto_scroll_speed',
+      id: 'auto_scroll_speed',
       min: 2,
-      max: 6,
+      max: 7,
       step: 1,
       unit: 's',
-      label: 'Mobile auto-scroll interval',
-      default: 3,
+      label: 'Rotation interval',
+      default: 4,
+    },
+  ],
+  blocks: [
+    {
+      type: 'ingredient_image',
+      name: 'Ingredient Image',
+      settings: [
+        {
+          type: 'image_picker',
+          id: 'image',
+          label: 'Image',
+        },
+      ],
     },
   ],
 };
 
 /**
- * Block 4: "Ritual Details" — Minimal, Punchy Full-Bleed Visual Trio
- * Desktop (768px+): 3-column full-bleed interactive photography monoliths.
- * Mobile (<768px): Horizontal snap carousel with configurable auto-scroll via sectionSettings.
+ * Block 4: "How It’s Made" — Pure-Image Center-Stage Botanical Carousel
+ * - Desktop & Mobile unified circular carousel: active botanical rises in a center
+ *   spotlight frame while adjacent ingredients flank symmetrically on both sides.
+ * - Supports touch swipe, flanking-card tap, desktop hover-pause + arrows, and auto-rotation
+ *   without bottom captions, scrims, numbers, or indicator dot bubbles.
  */
 export default function PdpRitualDetails({ product, sectionSettings }) {
   const settings = { ...PDP_RITUAL_SECTION_SETTINGS, ...sectionSettings };
-  const steps = product?.ritualSteps || [];
+  const rawImages =
+    product?.craftImages ||
+    (settings.images?.length ? settings.images : []) ||
+    [];
+  const images = rawImages.slice(0, 5);
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isMobileViewport, setIsMobileViewport] = useState(false);
-  const [isUserPaused, setIsUserPaused] = useState(false);
+  const [isHoverPaused, setIsHoverPaused] = useState(false);
+  const [isTouchPaused, setIsTouchPaused] = useState(false);
 
-  const scrollerRef = useRef(null);
-  const cardRefs = useRef([]);
+  const touchStartRef = useRef({ x: 0, y: 0 });
   const resumeTimerRef = useRef(null);
 
   useEffect(() => {
     setActiveIndex(0);
-    if (scrollerRef.current) {
-      scrollerRef.current.scrollTo({ left: 0, behavior: 'auto' });
-    }
   }, [product?.id]);
 
-  // Track mobile breakpoint reactively so DevTools responsive mode works immediately
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
-    const mq = window.matchMedia('(max-width: 767px)');
-    const syncViewport = () => setIsMobileViewport(mq.matches);
-    syncViewport();
-    mq.addEventListener?.('change', syncViewport);
-    return () => mq.removeEventListener?.('change', syncViewport);
+    return () => {
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
   }, []);
 
-  const scrollCardIntoCenter = useCallback((idx) => {
-    const scroller = scrollerRef.current;
-    const card = cardRefs.current[idx];
-    if (!scroller || !card) return;
-    const targetLeft = card.offsetLeft - (scroller.clientWidth - card.clientWidth) / 2;
-    scroller.scrollTo({
-      left: Math.max(0, targetLeft),
-      behavior: 'smooth',
-    });
+  const pauseTemporarily = useCallback((durationMs = 5500) => {
+    setIsTouchPaused(true);
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      setIsTouchPaused(false);
+    }, durationMs);
   }, []);
 
-  // Mobile-only horizontal auto-scroll driven by sectionSettings.mobileAutoScroll
+  const total = images.length;
+
+  const goNext = useCallback(() => {
+    if (total <= 1) return;
+    setActiveIndex((prev) => (prev + 1) % total);
+  }, [total]);
+
+  const goPrev = useCallback(() => {
+    if (total <= 1) return;
+    setActiveIndex((prev) => (prev - 1 + total) % total);
+  }, [total]);
+
   useEffect(() => {
-    if (
-      !isMobileViewport ||
-      !settings.mobileAutoScroll ||
-      isUserPaused ||
-      steps.length <= 1
-    ) {
+    if (!settings.autoScroll || isHoverPaused || isTouchPaused || total <= 1) {
       return undefined;
     }
 
@@ -99,162 +115,160 @@ export default function PdpRitualDetails({ product, sectionSettings }) {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return undefined;
 
-    const intervalMs = Math.max(1800, Number(settings.mobileAutoScrollIntervalMs) || 3200);
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => {
-        const next = (prev + 1) % steps.length;
-        scrollCardIntoCenter(next);
-        return next;
-      });
-    }, intervalMs);
-
+    const intervalMs = Math.max(2000, Number(settings.autoScrollIntervalMs) || 3600);
+    const timer = setInterval(goNext, intervalMs);
     return () => clearInterval(timer);
   }, [
-    isMobileViewport,
-    settings.mobileAutoScroll,
-    isUserPaused,
-    steps.length,
-    settings.mobileAutoScrollIntervalMs,
-    scrollCardIntoCenter,
+    settings.autoScroll,
+    settings.autoScrollIntervalMs,
+    isHoverPaused,
+    isTouchPaused,
+    total,
+    goNext,
   ]);
 
-  useEffect(() => {
-    return () => {
-      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
-    };
-  }, []);
+  if (!total) return null;
 
-  if (!steps.length) return null;
-
-  const pauseTemporarilyForTouch = () => {
-    setIsUserPaused(true);
-    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
-    resumeTimerRef.current = setTimeout(() => {
-      setIsUserPaused(false);
-    }, 5000);
+  const handleTouchStart = (e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    pauseTemporarily();
   };
 
-  const handleSelect = (idx) => {
-    setActiveIndex(idx);
-    if (isMobileViewport) {
-      pauseTemporarilyForTouch();
-      scrollCardIntoCenter(idx);
-    }
-  };
+  const handleTouchEnd = (e) => {
+    const touch = e.changedTouches?.[0];
+    if (!touch || total <= 1) return;
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
 
-  const handleMobileScroll = () => {
-    if (!isMobileViewport || !scrollerRef.current) return;
-    const scroller = scrollerRef.current;
-    const viewportCenter = scroller.scrollLeft + scroller.clientWidth / 2;
-
-    let closestIdx = 0;
-    let smallestDist = Infinity;
-    cardRefs.current.forEach((card, idx) => {
-      if (!card) return;
-      const cardCenter = card.offsetLeft + card.clientWidth / 2;
-      const dist = Math.abs(cardCenter - viewportCenter);
-      if (dist < smallestDist) {
-        smallestDist = dist;
-        closestIdx = idx;
-      }
-    });
-
-    if (closestIdx !== activeIndex) {
-      setActiveIndex(closestIdx);
+    if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) goNext();
+      else goPrev();
+      pauseTemporarily();
     }
   };
 
   return (
     <section
-      className="py-12 sm:py-16 bg-white"
-      aria-labelledby="ritual-details-heading"
+      className="py-12 sm:py-16 bg-white overflow-hidden"
+      aria-labelledby="how-its-made-heading"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+      <div className="max-w-6xl mx-auto px-0 sm:px-6 lg:px-8 space-y-7 sm:space-y-10">
         <h2
-          id="ritual-details-heading"
-          className="font-editorial text-3xl sm:text-4xl text-[#1f2421] text-center"
+          id="how-its-made-heading"
+          className="font-editorial text-3xl sm:text-4xl text-[#1f2421] text-center px-4"
         >
           {settings.heading}
         </h2>
 
         <div
-          ref={scrollerRef}
-          onScroll={handleMobileScroll}
-          onTouchStart={pauseTemporarilyForTouch}
-          className="relative grid grid-flow-col auto-cols-[78%] sm:auto-cols-[54%] md:grid-flow-row md:grid-cols-3 gap-4 sm:gap-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory py-2 md:py-0 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0"
+          onMouseEnter={() => setIsHoverPaused(true)}
+          onMouseLeave={() => setIsHoverPaused(false)}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="relative w-full pt-2 pb-6 sm:pt-3 sm:pb-8 select-none"
         >
-          {steps.map((item, idx) => {
-            const isActive = idx === activeIndex;
+          {/* Ambient Mint Botanical Frame Halo Anchoring Center Spotlight */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 w-[66%] sm:w-[46%] md:w-[31%] aspect-[4/4.9] scale-[1.045] rounded-[28px] bg-[#e4ebdb]/55 border border-[#4a6d52]/10"
+          />
+
+          {/* Responsive Height Spacer Matching Center Card Dimensions */}
+          <div
+            aria-hidden="true"
+            className="w-[66%] sm:w-[46%] md:w-[31%] aspect-[4/4.9] mx-auto invisible pointer-events-none"
+          />
+
+          {/* Circular Depth Track */}
+          {images.map((item, idx) => {
+            let rel = (idx - activeIndex + total) % total;
+            if (rel > total / 2) rel -= total;
+
+            const isCenter = rel === 0;
+            const isLeft = rel === -1;
+            const isRight = rel === 1;
+            const isOuterLeft = rel === -2;
+            const isOuterRight = rel === 2;
+            const isVisibleFlank = isLeft || isRight;
+
+            let positionClasses =
+              '-translate-x-1/2 scale-75 opacity-0 pointer-events-none z-0';
+            if (isCenter) {
+              positionClasses =
+                '-translate-x-1/2 translate-y-0 scale-100 opacity-100 z-30 shadow-[0_24px_52px_rgba(31,36,33,0.14)] ring-1 ring-[#4a6d52]/25';
+            } else if (isLeft) {
+              positionClasses =
+                '-translate-x-[150%] translate-y-3 sm:translate-y-4 scale-[0.84] md:scale-[0.86] opacity-70 hover:opacity-95 z-20 shadow-[0_12px_28px_rgba(31,36,33,0.08)] ring-1 ring-[#eae2da]';
+            } else if (isRight) {
+              positionClasses =
+                'translate-x-[50%] translate-y-3 sm:translate-y-4 scale-[0.84] md:scale-[0.86] opacity-70 hover:opacity-95 z-20 shadow-[0_12px_28px_rgba(31,36,33,0.08)] ring-1 ring-[#eae2da]';
+            } else if (isOuterLeft && total >= 5) {
+              positionClasses =
+                '-translate-x-[235%] translate-y-5 scale-[0.72] opacity-0 pointer-events-none z-0';
+            } else if (isOuterRight && total >= 5) {
+              positionClasses =
+                'translate-x-[135%] translate-y-5 scale-[0.72] opacity-0 pointer-events-none z-0';
+            }
 
             return (
               <button
-                key={item.step}
-                ref={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
+                key={item.id || item.src}
                 type="button"
-                onClick={() => handleSelect(idx)}
-                onMouseEnter={() => {
-                  if (!isMobileViewport) {
+                onClick={() => {
+                  if (!isCenter) {
                     setActiveIndex(idx);
+                    pauseTemporarily();
                   }
                 }}
-                aria-pressed={isActive}
-                className={`group snap-center relative aspect-[4/4.6] md:aspect-[4/4.8] rounded-3xl overflow-hidden text-left cursor-pointer transition-all duration-500 ease-out motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a6d52] ${
-                  isActive
-                    ? 'shadow-[0_20px_42px_rgba(31,36,33,0.16)]'
-                    : 'opacity-90 hover:opacity-100 shadow-[0_8px_22px_rgba(31,36,33,0.06)]'
-                }`}
+                aria-label={item.alt || `Botanical ingredient ${idx + 1}`}
+                aria-current={isCenter ? 'true' : undefined}
+                tabIndex={isCenter || isVisibleFlank ? 0 : -1}
+                className={`group absolute top-2 sm:top-3 left-1/2 w-[66%] sm:w-[46%] md:w-[31%] aspect-[4/4.9] rounded-3xl overflow-hidden bg-[#fbf9eb] transition-all duration-700 ease-out motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a6d52] ${
+                  isVisibleFlank ? 'cursor-pointer' : 'cursor-default'
+                } ${positionClasses}`}
               >
-                {/* Full-Bleed Photograph */}
                 <img
-                  src={item.image}
-                  alt={`${item.title} — ${item.caption}`}
-                  loading="lazy"
-                  className={`w-full h-full object-cover transition-transform duration-700 ease-out motion-reduce:transition-none ${
-                    isActive ? 'scale-105' : 'group-hover:scale-105'
+                  src={item.src}
+                  alt={item.alt || `Naija Organics botanical ingredient ${idx + 1}`}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  draggable={false}
+                  className={`w-full h-full object-cover pointer-events-none transition-transform duration-700 ease-out motion-reduce:transition-none ${
+                    isCenter ? 'scale-[1.02]' : 'group-hover:scale-105'
                   }`}
                 />
-
-                {/* Bottom Contrast Scrim */}
-                <div
-                  className="absolute inset-0 bg-gradient-to-t from-[#1f2421]/85 via-[#1f2421]/15 to-transparent pointer-events-none"
-                  aria-hidden="true"
-                />
-
-                {/* Bottom Overlay Only: Accent Line + Title + Instruction */}
-                <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6">
-                  <div
-                    className={`h-0.5 rounded-full bg-[#dbb489] mb-2.5 transition-all duration-500 motion-reduce:transition-none ${
-                      isActive ? 'w-12' : 'w-5 opacity-75 group-hover:w-10'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <h3 className="font-editorial text-3xl sm:text-[34px] text-[#fbf9eb] leading-none">
-                    {item.title}
-                  </h3>
-                  <p className="font-sans text-xs sm:text-[13px] text-[#eae2da] mt-1.5 tracking-wide">
-                    {item.caption}
-                  </p>
-                </div>
               </button>
             );
           })}
-        </div>
 
-        {/* Mobile-Only Indicator Dots */}
-        <div className="flex md:hidden items-center justify-center gap-1.5 pt-1">
-          {steps.map((item, idx) => (
-            <button
-              key={item.step}
-              type="button"
-              onClick={() => handleSelect(idx)}
-              aria-label={`Go to step ${item.step}: ${item.title}`}
-              className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer motion-reduce:transition-none ${
-                idx === activeIndex ? 'w-6 bg-[#4a6d52]' : 'w-1.5 bg-[#8d7c68]/35'
-              }`}
-            />
-          ))}
+          {/* Minimal Thin-Stroke Carousel Controls (Tablet/Desktop) */}
+          {total > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  goPrev();
+                  pauseTemporarily();
+                }}
+                aria-label="Previous botanical ingredient"
+                className="hidden md:flex items-center justify-center absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full bg-white/95 border border-[#eae2da] text-[#1f2421] shadow-[0_8px_22px_rgba(31,36,33,0.08)] hover:border-[#4a6d52] hover:text-[#4a6d52] hover:scale-105 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a6d52]"
+              >
+                <ChevronLeft className="w-4 h-4" strokeWidth={1.8} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  goNext();
+                  pauseTemporarily();
+                }}
+                aria-label="Next botanical ingredient"
+                className="hidden md:flex items-center justify-center absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full bg-white/95 border border-[#eae2da] text-[#1f2421] shadow-[0_8px_22px_rgba(31,36,33,0.08)] hover:border-[#4a6d52] hover:text-[#4a6d52] hover:scale-105 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a6d52]"
+              >
+                <ChevronRight className="w-4 h-4" strokeWidth={1.8} />
+              </button>
+            </>
+          )}
         </div>
       </div>
     </section>

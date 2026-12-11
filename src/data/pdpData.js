@@ -183,6 +183,33 @@ export const OUDH_PDP_PRODUCT = {
       },
     },
   ],
+  craftImages: [
+    {
+      id: 'ing-oudh-greentea',
+      src: '/images/ing-oudh-greentea.jpg',
+      alt: 'Dewy emerald green tea leaves, resinous agarwood (oudh) wood chips, and cold-pressed botanical oil on travertine',
+    },
+    {
+      id: 'ing-aloe-vite',
+      src: '/images/ing-aloe-vite.jpg',
+      alt: 'Freshly sliced organic aloe vera fillet with crystal plant gel, vegetable glycerin, and golden Vitamin E droplets',
+    },
+    {
+      id: 'ing-citrus-herbs',
+      src: '/images/ing-citrus-herbs.jpg',
+      alt: 'Pink grapefruit, garden spearmint, rosemary sprigs, shaved ginger root, and golden essential oil droplets',
+    },
+    {
+      id: 'ing-eucalyptus-mint',
+      src: '/images/ing-eucalyptus-mint.jpg',
+      alt: 'Fresh silvery-green eucalyptus leaves and crisp garden spearmint sprigs on sunlit travertine',
+    },
+    {
+      id: 'ing-glycerin-rosemary',
+      src: '/images/ing-glycerin-rosemary.jpg',
+      alt: 'Pure plant glycerin and golden botanical essential oils in carved travertine with rosemary sprigs',
+    },
+  ],
   ritualSteps: [
     {
       step: '01',

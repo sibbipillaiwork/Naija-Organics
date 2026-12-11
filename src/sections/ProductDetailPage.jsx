@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { buildPdpProduct } from '../data/pdpData';
 import PdpGallery from './PdpGallery';
 import PdpBuyBox from './PdpBuyBox';
@@ -29,6 +29,7 @@ export default function ProductDetailPage({
   const [selectedVariant, setSelectedVariant] = useState(product.variants[0]);
   const [qty, setQty] = useState(1);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const inlineAtcRef = useRef(null);
 
   useEffect(() => {
     const nextProduct = buildPdpProduct(catalogProduct);
@@ -61,6 +62,7 @@ export default function ProductDetailPage({
             onSelectVariant={handleSelectVariant}
             qty={qty}
             onChangeQty={setQty}
+            inlineAtcRef={inlineAtcRef}
             onAddToCart={(variant, count) => onAddPdpVariant(product, variant, count)}
             onBuyNow={(variant, count) =>
               (onBuyNowVariant || onAddPdpVariant)(product, variant, count)
@@ -75,7 +77,7 @@ export default function ProductDetailPage({
       {/* Block 3: "Committed to You & Nature" (High-Contrast Forest Green Band) */}
       <PdpCommittedToNature sectionSettings={PDP_COMMITMENTS_SECTION_SETTINGS} />
 
-      {/* Block 4: "Ritual Details" (3-Step Visual How-To-Use Strip) */}
+      {/* Block 4: "How It's Made" (Botanical Ingredient Gallery) */}
       <PdpRitualDetails
         product={product}
         sectionSettings={PDP_RITUAL_SECTION_SETTINGS}
@@ -91,10 +93,12 @@ export default function ProductDetailPage({
         onOpenProduct={onOpenRelatedProduct}
       />
 
-      {/* Sticky Mobile Bottom Bar */}
+      {/* Sticky Mobile Bottom Bar (appears once scrolled past inline Add to Cart) */}
       <MobileStickyAtc
         selectedVariant={selectedVariant}
         qty={qty}
+        targetRef={inlineAtcRef}
+        productId={product.id}
         onAddToCart={(variant, count) => onAddPdpVariant(product, variant, count)}
         onBuyNow={(variant, count) =>
           (onBuyNowVariant || onAddPdpVariant)(product, variant, count)
