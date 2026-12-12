@@ -1,5 +1,5 @@
 import React from 'react';
-import { Star, Plus, Minus, Leaf, ShieldCheck, Truck } from 'lucide-react';
+import { Star, Leaf, ShieldCheck, Truck } from 'lucide-react';
 import ActiveOffers from './ActiveOffers';
 
 /**
@@ -8,9 +8,8 @@ import ActiveOffers from './ActiveOffers';
  * - Clean Title + 1-line benefit subtitle
  * - Clickable 4.8 ★ rating scroll-to-#reviews anchor
  * - Dynamic price + 3-column Pack/Size Pills
- * - Tactile Quantity + Add to Cart + Buy It Now card (Desktop >=1024px)
- * - Quantity selector + Active Offers accessible on all viewports;
- *   on mobile (<1024px) Add to Cart & Buy It Now stay pinned in MobileStickyAtc.
+ * - Add to Cart + Buy It Now card & micro-trust strip
+ * - Active Offers strip & MobileStickyAtc bar on scroll
  */
 export default function PdpBuyBox({
   product,
@@ -136,41 +135,8 @@ export default function PdpBuyBox({
 
       {/* Purchase Action Card */}
       <div className="rounded-2xl bg-[#fbf9eb] border border-[#eae2da] p-3.5 sm:p-4 space-y-3 shadow-[0_6px_22px_rgba(31,36,33,0.03)]">
-        {/* Sleek Capsule Quantity Selector Row */}
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8d7c68]">
-            Quantity
-          </span>
-
-          <div className="inline-flex items-center rounded-full bg-white border border-[#eae2da] p-1 gap-1">
-            <button
-              type="button"
-              disabled={qty <= 1}
-              onClick={() => onChangeQty(Math.max(1, qty - 1))}
-              aria-label="Decrease quantity"
-              className="w-8 h-8 rounded-full bg-[#fbf9eb] border border-[#eae2da]/70 hover:border-[#4a6d52] hover:bg-[#e4ebdb]/60 flex items-center justify-center text-[#1f2421] hover:text-[#4a6d52] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
-            >
-              <Minus className="w-3.5 h-3.5" />
-            </button>
-            <span
-              className="w-8 text-center text-sm font-semibold text-[#1f2421]"
-              aria-live="polite"
-            >
-              {qty}
-            </span>
-            <button
-              type="button"
-              onClick={() => onChangeQty(qty + 1)}
-              aria-label="Increase quantity"
-              className="w-8 h-8 rounded-full bg-[#fbf9eb] border border-[#eae2da]/70 hover:border-[#4a6d52] hover:bg-[#e4ebdb]/60 flex items-center justify-center text-[#1f2421] hover:text-[#4a6d52] transition-colors cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-
         {/* Inline Action Buttons (Shown on Mobile & Desktop) */}
-        <div ref={inlineAtcRef} className="grid grid-cols-2 gap-2.5 pt-0.5">
+        <div ref={inlineAtcRef} className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() => onAddToCart(selectedVariant, qty)}

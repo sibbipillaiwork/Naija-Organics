@@ -15,11 +15,11 @@ export default function PdpAccordions({ product }) {
   return (
     <section
       id="details"
-      className="bg-[#fbf9eb] border-t border-[#eae2da]/70 py-12 sm:py-16"
+      className="bg-[#fbf9eb] border-t border-[#eae2da]/70 py-8 sm:py-10 lg:py-11"
       aria-labelledby="details-heading"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-10 items-start">
         <div className="lg:col-span-4">
           <h2 id="details-heading" className="font-editorial text-3xl sm:text-4xl text-[#1f2421]">
             Ritual Details

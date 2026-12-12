@@ -20,10 +20,10 @@ export default function CollectionGrid({ onSelectCategory, onViewAllProducts }) 
   return (
     <section
       id="shop-categories"
-      className="py-12 sm:py-16 bg-[#fbf9eb]"
+      className="py-8 sm:py-10 lg:py-11 bg-[#fbf9eb]"
       aria-labelledby="categories-heading"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
         <h2
           id="categories-heading"
           className="font-editorial text-3xl sm:text-4xl text-[#1f2421] text-center"

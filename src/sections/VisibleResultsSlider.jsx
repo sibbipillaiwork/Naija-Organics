@@ -25,10 +25,10 @@ export default function VisibleResultsSlider({ onAddToCart, onOpenProduct }) {
   return (
     <section
       id="visible-results"
-      className="py-14 sm:py-18 bg-[#fbf9eb]"
+      className="py-8 sm:py-11 bg-[#fbf9eb]"
       aria-labelledby="visible-results-heading"
     >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
         <div className="text-center space-y-2">
           <h2 id="visible-results-heading" className="font-editorial text-3xl sm:text-4xl text-[#1f2421]">
             Visible Botanical Results

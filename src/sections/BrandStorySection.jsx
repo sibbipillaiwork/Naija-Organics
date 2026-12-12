@@ -98,10 +98,10 @@ export default function BrandStorySection({ onExploreStory }) {
     <section
       ref={sectionRef}
       id="brand-story"
-      className="py-14 sm:py-20 bg-gradient-to-b from-[#e4ebdb]/65 via-[#fbf9eb] to-[#e4ebdb]/50 border-t border-[#eae2da]"
+      className="py-8 sm:py-11 bg-gradient-to-b from-[#e4ebdb]/65 via-[#fbf9eb] to-[#e4ebdb]/50 border-t border-[#eae2da]"
       aria-labelledby="brand-story-heading"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 lg:space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 lg:space-y-8">
         {/* Editorial Intro Header */}
         <div className="max-w-2xl space-y-2.5">
           <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#4a6d52] font-semibold">

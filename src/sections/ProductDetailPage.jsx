@@ -5,6 +5,7 @@ import PdpBuyBox from './PdpBuyBox';
 import PdpWhySkinLoves from './PdpWhySkinLoves';
 import PdpCommittedToNature, { PDP_COMMITMENTS_SECTION_SETTINGS } from './PdpCommittedToNature';
 import PdpRitualDetails, { PDP_RITUAL_SECTION_SETTINGS } from './PdpRitualDetails';
+import PdpCraftVideo, { PDP_CRAFT_VIDEO_SECTION_SETTINGS } from './PdpCraftVideo';
 import PdpAccordions from './PdpAccordions';
 import PdpRelatedRoutine from './PdpRelatedRoutine';
 import MobileStickyAtc from './MobileStickyAtc';
@@ -20,6 +21,7 @@ import MobileStickyAtc from './MobileStickyAtc';
  */
 export default function ProductDetailPage({
   catalogProduct,
+  craftVideoSettings,
   onAddPdpVariant,
   onBuyNowVariant,
   onAddRelatedToCart,
@@ -48,8 +50,8 @@ export default function ProductDetailPage({
   return (
     <div className="bg-white">
       {/* Block 1: Above-the-Fold Product Gallery (55%) & Buy Box (45%) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-9 pb-12 sm:pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.22fr_1fr] gap-7 lg:gap-12 items-start">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-7 pb-8 sm:pb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.22fr_1fr] gap-5 sm:gap-6 lg:gap-10 items-start">
           <PdpGallery
             product={product}
             activeSlideIndex={activeSlideIndex}
@@ -81,6 +83,11 @@ export default function ProductDetailPage({
       <PdpRitualDetails
         product={product}
         sectionSettings={PDP_RITUAL_SECTION_SETTINGS}
+      />
+
+      {/* Block 4b: Craft Process Video (MP4 Input with Play/Pause & Hide Controls Option) */}
+      <PdpCraftVideo
+        sectionSettings={craftVideoSettings || PDP_CRAFT_VIDEO_SECTION_SETTINGS}
       />
 
       {/* Product Guide Accordions (Description, Key Benefits, Why Choose Naija, How to Use) */}

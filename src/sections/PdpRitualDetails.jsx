@@ -151,10 +151,10 @@ export default function PdpRitualDetails({ product, sectionSettings }) {
 
   return (
     <section
-      className="py-12 sm:py-16 bg-white overflow-hidden"
+      className="py-8 sm:py-10 lg:py-11 bg-white overflow-hidden"
       aria-labelledby="how-its-made-heading"
     >
-      <div className="max-w-6xl mx-auto px-0 sm:px-6 lg:px-8 space-y-7 sm:space-y-10">
+      <div className="max-w-6xl mx-auto px-0 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
         <h2
           id="how-its-made-heading"
           className="font-editorial text-3xl sm:text-4xl text-[#1f2421] text-center px-4"
@@ -167,12 +167,12 @@ export default function PdpRitualDetails({ product, sectionSettings }) {
           onMouseLeave={() => setIsHoverPaused(false)}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="relative w-full pt-2 pb-6 sm:pt-3 sm:pb-8 select-none"
+          className="relative w-full pt-1 pb-4 sm:pt-2 sm:pb-5 select-none"
         >
           {/* Ambient Mint Botanical Frame Halo Anchoring Center Spotlight */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 w-[66%] sm:w-[46%] md:w-[31%] aspect-[4/4.9] scale-[1.045] rounded-[28px] bg-[#e4ebdb]/55 border border-[#4a6d52]/10"
+            className="pointer-events-none absolute top-1 sm:top-2 left-1/2 -translate-x-1/2 w-[66%] sm:w-[46%] md:w-[31%] aspect-[4/4.9] scale-[1.045] rounded-[28px] bg-[#e4ebdb]/55 border border-[#4a6d52]/10"
           />
 
           {/* Responsive Height Spacer Matching Center Card Dimensions */}
@@ -225,7 +225,7 @@ export default function PdpRitualDetails({ product, sectionSettings }) {
                 aria-label={item.alt || `Botanical ingredient ${idx + 1}`}
                 aria-current={isCenter ? 'true' : undefined}
                 tabIndex={isCenter || isVisibleFlank ? 0 : -1}
-                className={`group absolute top-2 sm:top-3 left-1/2 w-[66%] sm:w-[46%] md:w-[31%] aspect-[4/4.9] rounded-3xl overflow-hidden bg-[#fbf9eb] transition-all duration-700 ease-out motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a6d52] ${
+                className={`group absolute top-1 sm:top-2 left-1/2 w-[66%] sm:w-[46%] md:w-[31%] aspect-[4/4.9] rounded-3xl overflow-hidden bg-[#fbf9eb] transition-all duration-700 ease-out motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a6d52] ${
                   isVisibleFlank ? 'cursor-pointer' : 'cursor-default'
                 } ${positionClasses}`}
               >

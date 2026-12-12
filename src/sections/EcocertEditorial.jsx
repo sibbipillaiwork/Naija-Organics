@@ -15,11 +15,11 @@ export default function EcocertEditorial({ onExploreStandards }) {
   return (
     <section
       id="ecocert-certified"
-      className="py-14 sm:py-18 bg-[#eae2da]/55 border-b border-[#eae2da]"
+      className="py-8 sm:py-11 bg-[#eae2da]/55 border-b border-[#eae2da]"
       aria-labelledby="ecocert-heading"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           {/* Framed Botanical & Packaging Composition + Prominent ECOCERT Seal */}
           <div className="lg:col-span-6 relative">
             <div className="rounded-3xl overflow-hidden bg-[#fbf9eb] border border-[#eae2da] aspect-[4/3.6] shadow-[0_18px_45px_rgba(31,36,33,0.06)]">

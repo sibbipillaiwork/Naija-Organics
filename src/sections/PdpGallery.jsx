@@ -4,7 +4,7 @@ import { EcocertSeal } from '../components/BrandAssets';
 
 /**
  * Block 1 Left: Product Media Gallery (55% Desktop / Top Fold Mobile)
- * Clean 4:5 frame on #e4ebdb / #eae2da with subtle ECOCERT COSMOS-Organic corner mark,
+ * Clean 1:1 square frame on #e4ebdb / #eae2da with subtle ECOCERT COSMOS-Organic corner mark,
  * thumbnail strip, swipe support, and zoom lightbox.
  */
 export default function PdpGallery({ product, activeSlideIndex, onChangeSlide }) {
@@ -54,7 +54,7 @@ export default function PdpGallery({ product, activeSlideIndex, onChangeSlide })
                 aria-selected={active}
                 aria-label={`View ${slide.label}`}
                 onClick={() => onChangeSlide(idx)}
-                className={`relative w-16 h-16 md:w-[76px] md:h-[88px] rounded-xl overflow-hidden border transition-all cursor-pointer shrink-0 ${
+                className={`relative w-16 h-16 md:w-[76px] md:h-[76px] rounded-xl overflow-hidden border transition-all cursor-pointer shrink-0 ${
                   active
                     ? 'border-[#4a6d52] ring-2 ring-[#4a6d52]/25'
                     : 'border-[#8d7c68]/30 opacity-80 hover:opacity-100'
@@ -79,15 +79,15 @@ export default function PdpGallery({ product, activeSlideIndex, onChangeSlide })
           })}
         </div>
 
-        {/* Main Image Viewport (4:5) */}
+        {/* Main Image Viewport (1:1) */}
         <div className="flex-1">
           <div
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
-            className="relative aspect-[4/4.6] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#e4ebdb]/60 border border-[#8d7c68]/30 shadow-[0_14px_40px_rgba(31,36,33,0.06)] select-none"
+            className="relative aspect-square w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#e4ebdb]/60 border border-[#8d7c68]/30 shadow-[0_14px_40px_rgba(31,36,33,0.06)] select-none"
           >
             {activeSlide.type === 'certCard' ? (
-              <div className="w-full h-full bg-gradient-to-br from-[#fbf9eb] via-[#e4ebdb] to-[#eae2da] p-6 sm:p-10 flex flex-col justify-between">
+              <div className="w-full h-full bg-gradient-to-br from-[#fbf9eb] via-[#e4ebdb] to-[#eae2da] p-4 sm:p-8 flex flex-col justify-between overflow-y-auto">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <span className="inline-block px-3 py-1 rounded-full bg-[#4a6d52] text-[#fbf9eb] text-[10px] font-semibold uppercase tracking-[0.16em]">

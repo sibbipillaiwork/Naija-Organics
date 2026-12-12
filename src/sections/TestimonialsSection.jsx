@@ -83,10 +83,10 @@ export default function TestimonialsSection({ onOpenProduct }) {
   return (
     <section
       id="customer-testimonials"
-      className="py-12 sm:py-16 bg-white border-t border-[#eae2da]"
+      className="py-8 sm:py-10 lg:py-11 bg-white border-t border-[#eae2da]"
       aria-labelledby="testimonials-heading"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
         <div className="text-center space-y-2 max-w-2xl mx-auto">
           <h2
             id="testimonials-heading"

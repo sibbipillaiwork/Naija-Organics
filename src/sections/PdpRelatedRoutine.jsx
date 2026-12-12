@@ -28,10 +28,10 @@ export default function PdpRelatedRoutine({
 
   return (
     <section
-      className="py-12 sm:py-16 bg-[#fbf9eb] border-t border-[#eae2da]"
+      className="py-8 sm:py-10 lg:py-11 bg-[#fbf9eb] border-t border-[#eae2da]"
       aria-labelledby="complete-ritual-heading"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
         <div className="text-center space-y-1.5">
           <h2
             id="complete-ritual-heading"

@@ -22,10 +22,10 @@ export default function ShopByConcerns({
   return (
     <section
       id="shop-concerns"
-      className="py-14 sm:py-18 bg-[#e4ebdb] border-y border-[#eae2da]"
+      className="py-8 sm:py-11 bg-[#e4ebdb] border-y border-[#eae2da]"
       aria-labelledby="concerns-heading"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
         <div className="text-center max-w-2xl mx-auto">
           <h2 id="concerns-heading" className="font-editorial text-3xl sm:text-4xl text-[#1f2421]">
             Shop By Concerns

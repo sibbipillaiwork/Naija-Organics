@@ -118,10 +118,10 @@ export default function PdpCommittedToNature({ sectionSettings }) {
 
   return (
     <section
-      className="py-8 sm:py-10 bg-[#4a6d52] text-[#fbf9eb]"
+      className="py-7 sm:py-9 bg-[#4a6d52] text-[#fbf9eb]"
       aria-labelledby="committed-nature-heading"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         <h2
           id="committed-nature-heading"
           className="font-editorial text-2xl sm:text-3xl lg:text-4xl text-[#fbf9eb] text-center"

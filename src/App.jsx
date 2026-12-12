@@ -11,6 +11,10 @@ import TestimonialsSection from './sections/TestimonialsSection';
 import VideoCommerceSection from './sections/VideoCommerceSection';
 import BrandStorySection from './sections/BrandStorySection';
 import ProductDetailPage from './sections/ProductDetailPage';
+import {
+  CraftVideoSettingsModal,
+  PDP_CRAFT_VIDEO_SECTION_SETTINGS,
+} from './sections/PdpCraftVideo';
 import CartDrawer from './sections/CartDrawer';
 import Footer from './sections/Footer';
 import AllCatalogModal from './components/AllCatalogModal';
@@ -41,6 +45,11 @@ export default function App() {
 
   const [heroSlides, setHeroSlides] = useState(HERO_SLIDES);
   const [heroSettingsOpen, setHeroSettingsOpen] = useState(false);
+
+  const [craftVideoSettings, setCraftVideoSettings] = useState(
+    PDP_CRAFT_VIDEO_SECTION_SETTINGS
+  );
+  const [craftVideoSettingsOpen, setCraftVideoSettingsOpen] = useState(false);
 
   const [activePolicyId, setActivePolicyId] = useState(null);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -155,6 +164,15 @@ export default function App() {
             </strong>
           </span>
           <div className="flex items-center gap-1.5 shrink-0">
+            {activeView === 'pdp' && (
+              <button
+                type="button"
+                onClick={() => setCraftVideoSettingsOpen(true)}
+                className="px-2.5 py-0.5 rounded-full font-medium bg-white border border-[#8d7c68]/30 text-[#4a6d52] hover:bg-[#e4ebdb] transition-colors cursor-pointer"
+              >
+                Craft Video
+              </button>
+            )}
             {activeView === 'home' && (
               <button
                 type="button"
@@ -197,6 +215,7 @@ export default function App() {
         {activeView === 'pdp' ? (
           <ProductDetailPage
             catalogProduct={selectedPdpProduct}
+            craftVideoSettings={craftVideoSettings}
             onAddPdpVariant={handleAddToCart}
             onBuyNowVariant={handleAddToCart}
             onAddRelatedToCart={handleAddToCart}
@@ -281,6 +300,16 @@ export default function App() {
         onClose={() => setHeroSettingsOpen(false)}
         slides={heroSlides}
         onUpdateSlide={handleUpdateHeroSlide}
+      />
+
+      {/* Craft Process Video (MP4 + Hide Controls) Settings Modal */}
+      <CraftVideoSettingsModal
+        isOpen={craftVideoSettingsOpen}
+        onClose={() => setCraftVideoSettingsOpen(false)}
+        settings={craftVideoSettings}
+        onUpdateSettings={(patch) =>
+          setCraftVideoSettings((prev) => ({ ...prev, ...patch }))
+        }
       />
     </div>
   );

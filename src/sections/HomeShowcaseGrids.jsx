@@ -25,10 +25,10 @@ export function NewLaunchesSection({ onAddToCart, onOpenProduct }) {
   return (
     <section
       id="new-launches"
-      className="py-12 sm:py-16 bg-[#fbf9eb] border-t border-[#eae2da]/70"
+      className="py-8 sm:py-10 lg:py-11 bg-[#fbf9eb] border-t border-[#eae2da]/70"
       aria-labelledby="new-launches-heading"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
         <h2
           id="new-launches-heading"
           className="font-editorial text-3xl sm:text-4xl text-[#1f2421] text-center"
@@ -63,10 +63,10 @@ export function BestsellersSection({ onAddToCart, onOpenProduct }) {
   return (
     <section
       id="bestsellers"
-      className="py-12 sm:py-16 bg-[#fbf9eb]"
+      className="py-8 sm:py-10 lg:py-11 bg-[#fbf9eb]"
       aria-labelledby="bestsellers-heading"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
         <h2
           id="bestsellers-heading"
           className="font-editorial text-3xl sm:text-4xl text-[#1f2421] text-center"

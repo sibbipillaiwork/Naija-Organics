@@ -23,10 +23,11 @@ This prototype is structured so every React component maps 1:1 to a modular Shop
 | Block | Prototype Component | Shopify OS 2.0 Target | Purpose & Metafield Notes |
 |---|---|---|---|
 | 1 | `src/sections/ProductDetailPage.jsx` | `templates/product.json` | 55/45 desktop split + dynamic SKU switching across all 9 catalog products |
-| 1a | `src/sections/PdpGallery.jsx` | `snippets/product-media-gallery.liquid` | 4:5 botanical frame, ECOCERT corner mark, thumbnail strip, swipe & zoom lightbox |
-| 1b | `src/sections/PdpBuyBox.jsx` + `src/sections/MobileStickyAtc.jsx` | `sections/main-product.liquid` + `snippets/sticky-add-to-cart.liquid` | `'Melion'` title, 4.8★ verified review anchor, `₹575` price, 3-col pack size tiles, quantity stepper card, `ActiveOffers` strip & mobile sticky bottom bar |
-| 2 | `src/sections/PdpWhySkinLoves.jsx` | `sections/product-visual-benefits.liquid` | "Why Skin Loves This" interactive 4-panel expanding photo deck (desktop) & mobile swipe carousel (`84%` width revealing ~10% of next image) |
+| 1a | `src/sections/PdpGallery.jsx` | `snippets/product-media-gallery.liquid` | 1:1 square botanical frame, ECOCERT corner mark, thumbnail strip, swipe & zoom lightbox |
+| 1b | `src/sections/PdpBuyBox.jsx` + `src/sections/MobileStickyAtc.jsx` | `sections/main-product.liquid` + `snippets/sticky-add-to-cart.liquid` | `'Melion'` title, 4.8★ verified review anchor, `₹575` price, 3-col pack size tiles, Add to Cart / Buy It Now card, `ActiveOffers` strip & scroll-triggered mobile sticky bottom bar |
+| 2 | `src/sections/PdpWhySkinLoves.jsx` | `sections/product-visual-benefits.liquid` | "Why Skin Loves This" clean rounded-image + editorial benefit copy cards (`4-col` desktop grid / horizontal peeking snap carousel on mobile/tablet) |
 | 3 | `src/sections/PdpCommittedToNature.jsx` | `sections/product-commitments.liquid` | Lean `#4a6d52` Forest Green band with centered `Committed to You & Nature` heading, stacked `2x2` mobile / `4-col` desktop layout, and enlarged icons (`Cruelty Free`, `Vegan`, `Sulphate Free`, `100% Natural Extracts`) |
 | 4 | `src/sections/PdpRitualDetails.jsx` | `sections/product-how-its-made.liquid` | "How It’s Made" pure-image center-stage botanical carousel (supports up to 5 ingredient images, rounded rectangular frames, flanking peeks, swipe & arrows, zero overlay text or dots) |
-| 4b | `src/sections/PdpAccordions.jsx` | `sections/product-accordions.liquid` | Product Guide accordions: `Description`, `Key Benefits`, `Why Choose Naija`, `How to Use`, `Ingredients` |
+| 4b | `src/sections/PdpCraftVideo.jsx` | `sections/product-craft-video.liquid` | "Crafted in Small Batches" MP4 craft film section with only a Play/Pause button and `hide_controls` section setting |
+| 4c | `src/sections/PdpAccordions.jsx` | `sections/product-accordions.liquid` | Product Guide accordions: `Description`, `Key Benefits`, `Why Choose Naija`, `How to Use`, `Ingredients` |
 | 5 | `src/sections/PdpRelatedRoutine.jsx` | `sections/related-products.liquid` | "Complete Your Ritual" 4-card cross-sell using `HomeProductCard` (`4-col` desktop / horizontal scrollable carousel on mobile, zero single-SKU sale badges) |
