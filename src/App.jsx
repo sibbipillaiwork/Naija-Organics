@@ -11,6 +11,7 @@ import TestimonialsSection from './sections/TestimonialsSection';
 import VideoCommerceSection from './sections/VideoCommerceSection';
 import BrandStorySection from './sections/BrandStorySection';
 import ProductDetailPage from './sections/ProductDetailPage';
+import StorefrontLandingPage from './sections/StorefrontLandingPage';
 import {
   CraftVideoSettingsModal,
   PDP_CRAFT_VIDEO_SECTION_SETTINGS,
@@ -26,13 +27,25 @@ import {
   UPSELL_PRODUCT,
 } from './data/storeData';
 
+const LANDING_PAGE_TITLES = {
+  'about-us': 'About Us',
+  blogs: 'The Botanical Journal',
+  'contact-us': 'Contact Us',
+  'refund-policy': 'Return & Refund Policy',
+  'shipping-policy': 'Shipping & Delivery Policy',
+  'privacy-policy': 'Privacy Policy',
+  'terms-conditions': 'Terms & Conditions',
+  faq: 'Frequently Asked Questions',
+};
+
 /**
- * Shopify OS 2.0 Mapping: layout/theme.liquid + templates/product.json + templates/index.json
+ * Shopify OS 2.0 Mapping: layout/theme.liquid + templates/product.json + templates/index.json + templates/page.*.json
  * Loads the high-converting mobile-first PDP for "Oudh & Green Tea Body Cleanser (200 ml) — ₹449"
- * by default, with full switching across all 9 catalog SKUs and the Storefront Homepage.
+ * by default, with full switching across all 9 catalog SKUs, Storefront Homepage, and Landing Pages.
  */
 export default function App() {
-  const [activeView, setActiveView] = useState('pdp'); // 'pdp' | 'home'
+  const [activeView, setActiveView] = useState('pdp'); // 'pdp' | 'home' | 'page'
+  const [activeLandingPageId, setActiveLandingPageId] = useState(null);
   const [selectedPdpProduct, setSelectedPdpProduct] = useState(
     PRODUCTS.find((p) => p.id === 'oudh-green-tea-body-cleanser') || PRODUCTS[2]
   );
@@ -119,6 +132,7 @@ export default function App() {
   };
 
   const navigateToHome = (anchor = '#top') => {
+    setActiveLandingPageId(null);
     setActiveView('home');
     setTimeout(() => {
       if (anchor === '#top') {
@@ -131,9 +145,21 @@ export default function App() {
   };
 
   const handleOpenProduct = (product) => {
+    setActiveLandingPageId(null);
     setSelectedPdpProduct(product);
     setActiveView('pdp');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenPageOrModal = (id) => {
+    if (LANDING_PAGE_TITLES[id]) {
+      setActivePolicyId(null);
+      setActiveLandingPageId(id);
+      setActiveView('page');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setActivePolicyId(id);
   };
 
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -148,7 +174,7 @@ export default function App() {
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
         onOpenProduct={handleOpenProduct}
-        onOpenPolicy={(id) => setActivePolicyId(id)}
+        onOpenPolicy={handleOpenPageOrModal}
         onOpenAccount={() => setAccountOpen(true)}
         onSelectConcern={(id) => setSelectedConcernId(id)}
         onGoHome={(anchor = '#top') => navigateToHome(anchor)}
@@ -160,7 +186,11 @@ export default function App() {
           <span className="text-[#525854] truncate">
             Naija ORGANICS •{' '}
             <strong className="text-[#1f2421]">
-              {activeView === 'pdp' ? selectedPdpProduct.title : 'Storefront Home'}
+              {activeView === 'pdp'
+                ? selectedPdpProduct.title
+                : activeView === 'page'
+                ? LANDING_PAGE_TITLES[activeLandingPageId] || 'Information Page'
+                : 'Storefront Home'}
             </strong>
           </span>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -185,6 +215,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => {
+                setActiveLandingPageId(null);
                 setActiveView('pdp');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -221,6 +252,14 @@ export default function App() {
             onAddRelatedToCart={handleAddToCart}
             onOpenRelatedProduct={handleOpenProduct}
           />
+        ) : activeView === 'page' ? (
+          <StorefrontLandingPage
+            pageId={activeLandingPageId}
+            onSelectPage={(id) => handleOpenPageOrModal(id)}
+            onOpenModal={(id) => setActivePolicyId(id)}
+            onBackToStore={() => navigateToHome('#top')}
+            onExploreBestsellers={() => navigateToHome('#bestsellers')}
+          />
         ) : (
           <>
             <HeroBanner slides={heroSlides} />
@@ -248,7 +287,7 @@ export default function App() {
               onOpenProduct={handleOpenProduct}
             />
             <BrandStorySection
-              onExploreStory={() => setActivePolicyId('about-us')}
+              onExploreStory={() => handleOpenPageOrModal('about-us')}
             />
           </>
         )}
@@ -256,7 +295,7 @@ export default function App() {
 
       {/* Compact Mint Green Footer */}
       <Footer
-        onOpenPolicy={(id) => setActivePolicyId(id)}
+        onOpenPolicy={handleOpenPageOrModal}
         onJumpToAnchor={(anchor) => navigateToHome(anchor)}
         hasMobileStickyBar={activeView === 'pdp'}
       />

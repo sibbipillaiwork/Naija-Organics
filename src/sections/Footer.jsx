@@ -11,12 +11,7 @@ export const FOOTER_MENU_COLUMNS = [
       { id: 'track-order', label: 'Track Your Order' },
       { id: 'about-us', label: 'About Us' },
       { id: 'faq', label: 'FAQ' },
-      {
-        id: 'blogs',
-        label: 'Blogs (The Botanical Journal)',
-        anchor: '#journal',
-        fallbackAnchor: '#brand-story',
-      },
+      { id: 'blogs', label: 'Blogs (The Botanical Journal)' },
     ],
   },
   {
@@ -290,7 +285,7 @@ export default function Footer({
       {/* Main Forest Green Footer Canvas */}
       <div
         className={`relative overflow-hidden bg-[#4a6d52] ${
-          hasMobileStickyBar ? 'pb-28 lg:pb-0' : ''
+          hasMobileStickyBar ? 'pb-24 lg:pb-0' : ''
         }`}
       >
         {/* Warm Painterly Ambient Corner Radiance */}
@@ -319,9 +314,9 @@ export default function Footer({
           </span>
         </div>
 
-        <div className="relative z-10 max-w-[1340px] mx-auto px-5 sm:px-8 lg:px-14 pt-6 sm:pt-9 pb-7 sm:pb-9">
-          {/* ZONE A — Top Row (~38% Signup Card + ~62% Balanced 3-Column Shopify Menus) */}
-          <div className="grid grid-cols-1 lg:grid-cols-[40fr_60fr] gap-8 lg:gap-14 items-start">
+        <div className="relative z-10 max-w-[1340px] mx-auto px-5 sm:px-8 lg:px-14 pt-4 sm:pt-7 pb-5 sm:pb-6">
+          {/* ZONE A — Top Row (~40% Signup + ~60% Balanced 3-Column Shopify Menus) */}
+          <div className="grid grid-cols-1 lg:grid-cols-[40fr_60fr] gap-6 lg:gap-14 items-start">
             {/* Left: Understated Small-Batch List Signup */}
             <div className="max-w-sm lg:pt-2 space-y-3.5">
               <div className="space-y-1.5">
@@ -435,7 +430,7 @@ export default function Footer({
           </div>
 
           {/* ZONE B — Brand Lockup Left & Social Circles Right */}
-          <div className="mt-8 pt-4 flex flex-col sm:flex-row items-center justify-between gap-5">
+          <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row items-center justify-between gap-3.5 sm:gap-5">
             <NaijaLogo variant="white" size="sm" className="items-center sm:items-start" />
 
             {/* 4 Circular Social Pill Buttons */}
@@ -496,7 +491,7 @@ export default function Footer({
           </div>
 
           {/* ZONE C — Bottom Sign-Off Bar */}
-          <div className="mt-8 sm:mt-11 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+          <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-2 text-center sm:text-left">
             <p className="font-sans text-[12px] text-[#e4ebdb]/80">
               © 2026 Naija Organics. All rights reserved.
             </p>
