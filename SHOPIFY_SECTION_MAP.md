@@ -16,7 +16,7 @@ This prototype is structured so every React component maps 1:1 to a modular Shop
 | 7 | `src/sections/TestimonialsSection.jsx` | `sections/testimonials.liquid` | "Trusted Across Every Routine" 3-col desktop grid / mobile auto-scroll carousel without pagination dots & verified SKU pills |
 | 8 | `src/sections/VideoCommerceSection.jsx` | `sections/video-reels.liquid` | "In Real Routines" 9:16 influencer reels shelf + interactive vertical video preview modal with Add to Cart CTA |
 | 9 | `src/sections/BrandStorySection.jsx` | `sections/brand-story.liquid` | "Where Nature Meets Nurture" 2-col sticky botanical split + scroll-highlighted Karnataka craft chapters |
-| Footer | `src/sections/Footer.jsx` | `sections/footer.liquid` | Compact `#e4ebdb` Mint Green footer (Information + Important Links, logo, socials, copyright) |
+| Footer | `src/sections/Footer.jsx` | `sections/footer.liquid` | "The Apothecary Sign-Off" `#4a6d52` Forest Green footer with botanical flank line-art engravings, `#fbf9eb` upward arch, watermark, Small-Batch signup, 3-col configurable `link_list` menus (`Important Links`, `Information`, `Support`), `NaijaLogo` strip & social pills |
 | Global | `src/sections/CartDrawer.jsx` | `sections/cart-drawer.liquid` | Slide-out AJAX cart drawer with ₹499 free-shipping progress bar & discount codes |
 
 ## Product Detail Page (`templates/product.json`)
